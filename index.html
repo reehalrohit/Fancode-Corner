@@ -46,6 +46,21 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 @media(max-width:850px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.match-grid{grid-template-columns:1fr}.match-body{padding:13px}}
 
+
+/* Telegram community invitation */
+.telegram-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:#020611c9;backdrop-filter:blur(9px)}
+.telegram-overlay.is-open{display:flex}
+.telegram-dialog{position:relative;width:min(420px,100%);padding:30px 24px 24px;border:1px solid #35517a;border-radius:24px;background:radial-gradient(circle at 50% 0%,#254d83 0,transparent 48%),linear-gradient(160deg,#172944,#0c1423);box-shadow:0 24px 90px #0009;text-align:center;animation:telegram-pop .24s ease-out}
+.telegram-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0c;color:#dce8f8;font-size:22px;cursor:pointer}
+.telegram-icon{width:68px;height:68px;margin:4px auto 17px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#36aee8,#1676c5);font-size:34px;box-shadow:0 12px 30px #168bd855}
+.telegram-dialog h2{margin:0 0 9px;font-size:25px;letter-spacing:-.6px}
+.telegram-dialog p{margin:0 auto 21px;max-width:320px;color:#b7c8df;font-size:14px}
+.telegram-join{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;border:0;border-radius:13px;background:linear-gradient(135deg,#2ca8e8,#1876c5);color:white;font-weight:850;cursor:pointer;box-shadow:0 8px 24px #168bd844}
+.telegram-join:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.telegram-later{display:inline-block;margin-top:14px;padding:7px 12px;border:0;background:transparent;color:#9eb0c8;font-size:12px;cursor:pointer}
+@keyframes telegram-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.telegram-dialog{animation:none}}
+
 @media(max-width:800px){.provider-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}.hero{padding-top:54px}}
 @media(max-width:520px){.wrap{width:min(100% - 26px,1120px)}.nav{height:60px}.navlinks{display:none}.hero h1{letter-spacing:-1.8px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:16px}.metric span{font-size:10px}.provider-grid{gap:9px}.provider{padding:14px;min-height:185px}.provider-results{grid-template-columns:1fr}.section h2{font-size:22px}}
 </style>
@@ -56,6 +71,16 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 <nav class="navlinks" aria-label="Main navigation"><a href="#providers">Providers</a><a href="#live">Live centre</a><a href="#about">About</a></nav>
 <div class="status"><span class="dot"></span><span id="service-status">Website online</span></div>
 </div></header>
+<div class="telegram-overlay" id="telegram-overlay" aria-hidden="true">
+  <section class="telegram-dialog" role="dialog" aria-modal="true" aria-labelledby="telegram-title" aria-describedby="telegram-description">
+    <button class="telegram-close" id="telegram-close" type="button" aria-label="Close popup">×</button>
+    <div class="telegram-icon" aria-hidden="true">➤</div>
+    <h2 id="telegram-title">Join Our Telegram Channel</h2>
+    <p id="telegram-description">Stay connected with Sports Corner for channel updates, announcements and the latest news.</p>
+    <a class="telegram-join" href="https://t.me/modzone01" target="_blank" rel="noopener noreferrer">✈ Join Telegram Channel</a>
+    <button class="telegram-later" id="telegram-later" type="button">Maybe later</button>
+  </section>
+</div>
 <main class="wrap">
 <section class="hero">
 <div class="eyebrow">⚡ YOUR SPORTS DESTINATION</div>
@@ -209,6 +234,30 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
     activeStatus = tab.dataset.status;
     render();
   }));
+  // Show the Telegram invitation once per browser tab session.
+  const telegramOverlay = document.getElementById('telegram-overlay');
+  const closeTelegramPopup = () => {
+    telegramOverlay.classList.remove('is-open');
+    telegramOverlay.setAttribute('aria-hidden', 'true');
+    try { sessionStorage.setItem('telegramInviteDismissed', '1'); } catch {}
+  };
+  const openTelegramPopup = () => {
+    telegramOverlay.classList.add('is-open');
+    telegramOverlay.setAttribute('aria-hidden', 'false');
+    document.getElementById('telegram-close').focus();
+  };
+  document.getElementById('telegram-close').addEventListener('click', closeTelegramPopup);
+  document.getElementById('telegram-later').addEventListener('click', closeTelegramPopup);
+  telegramOverlay.addEventListener('click', event => {
+    if (event.target === telegramOverlay) closeTelegramPopup();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && telegramOverlay.classList.contains('is-open')) closeTelegramPopup();
+  });
+  let telegramAlreadyDismissed = false;
+  try { telegramAlreadyDismissed = sessionStorage.getItem('telegramInviteDismissed') === '1'; } catch {}
+  if (!telegramAlreadyDismissed) window.setTimeout(openTelegramPopup, 4500);
+
   document.getElementById('year').textContent = new Date().getFullYear();
   loadMatches();
   window.setInterval(loadMatches, 60000);
