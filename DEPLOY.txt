@@ -1,4 +1,4 @@
-SPORTS CORNER — PUBLIC WEBSITE DEPLOYMENT
+SPORTS CORNER — EVENT FEED DEPLOYMENT
 
 1. Import reehalrohit/Fancode-Corner into Vercel.
 2. Set the project root to the repository root.
@@ -7,10 +7,14 @@ SPORTS CORNER — PUBLIC WEBSITE DEPLOYMENT
 
 Checks:
 - Homepage: /
-- Provider directory API: /api/streams
+- Event data API: /api/streams
 - Official provider handoff: /player.html?provider=fancode
 
-The website no longer requires APP_UA_TOKEN, ACCESS_SECRET, ACCESS_STRICT or IPAPI_KEY.
-The legacy app-gate endpoints are not used by the public website.
+Event feeds connected:
+- https://github.com/drmlive/fancode-live-events/blob/main/fancode.json
+- https://github.com/drmlive/sliv-live-events/blob/main/sonyliv.json
+- https://github.com/sportlive18/nnn-pro/blob/main/sonyliv.json
 
-Live-event schedules require an authorized provider API. Do not add unlicensed stream playlists, extract signed stream URLs, or bypass provider access controls.
+The API normalizes event metadata and deduplicates SonyLIV items by content ID. Signed media URLs and playback tokens are not returned or used. Match cards send visitors to the official provider websites.
+
+No secrets or environment variables are required. The event sources are community-maintained and may be delayed or unavailable.

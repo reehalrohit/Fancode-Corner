@@ -14,7 +14,11 @@ A public, mobile-friendly sports discovery website that directs visitors to offi
 
 ## Live event data
 
-The project does not currently have a licensed event-schedule API connected. The site therefore links to provider destinations instead of inventing live fixtures or exposing unverified third-party stream URLs. To add live schedules, connect a provider-approved API and document its credentials and usage rights.
+The server-side `/api/streams` endpoint reads the FanCode and two SonyLIV JSON feeds, normalizes event metadata, and deduplicates SonyLIV records by content ID. The homepage displays live and upcoming listings, posters, categories, provider, channel/language metadata and search filters.
+
+Only event metadata and validated poster images are returned. Signed HLS/DASH URLs and other playback tokens are intentionally excluded. Match cards link to official provider websites; playback, subscriptions and regional availability remain controlled by the provider.
+
+Feeds are community-maintained and may be delayed, unavailable or inaccurate. The API caches successful responses at the edge for up to 60 seconds.
 
 ## Deploy
 

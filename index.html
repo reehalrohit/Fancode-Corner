@@ -19,6 +19,30 @@ header{position:sticky;top:0;z-index:10;background:#080d18eF;border-bottom:1px s
 .empty{border:1px dashed #354764;border-radius:18px;background:#10192a88;padding:28px;text-align:center}.empty-icon{font-size:28px}.empty h3{margin:8px 0 4px}.empty p{margin:0 auto 16px;color:var(--muted);max-width:540px;font-size:13px}.provider-results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.result{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.result small{display:block;color:var(--muted);margin-top:3px}.result a{color:#a9caff;font-weight:800;font-size:12px;white-space:nowrap}
 .notice{border:1px solid #3b5273;background:#122039;border-radius:15px;padding:16px;color:#c7d6eb;font-size:13px}.notice strong{color:#fff}
 footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+.match-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.match-toolbar .search{flex:1;min-width:210px}
+.match-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.match-tab{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#10192a;color:var(--muted);font-size:12px;cursor:pointer}
+.match-tab[aria-pressed=true]{background:#203a61;color:#dceaff;border-color:#4776b5}
+.match-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:var(--muted);font-size:12px}
+.match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.match-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,#15223a,#0f1727);min-width:0}
+.match-poster{width:100%;aspect-ratio:16/9;object-fit:cover;background:#172238;display:block}
+.match-body{padding:14px}
+.match-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.match-tag{border:1px solid #354764;border-radius:999px;padding:3px 8px;font-size:10px;color:#b9cbe4}
+.match-tag.live{background:#54222a;border-color:#9b3948;color:#ffc0c7}
+.match-card h3{font-size:15px;line-height:1.35;margin:0 0 7px}
+.match-tournament{font-size:12px;color:var(--muted);min-height:18px;margin:0 0 12px}
+.match-detail{font-size:11px;color:var(--muted);margin:4px 0}
+.match-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.match-actions a{font-size:12px;color:#a9caff;font-weight:800}
+.match-empty{grid-column:1/-1;border:1px dashed #354764;border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
+.source-line{font-size:11px;color:var(--muted);margin-top:14px}
+@media(max-width:850px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.match-grid{grid-template-columns:1fr}.match-body{padding:13px}}
+
 @media(max-width:800px){.provider-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}.hero{padding-top:54px}}
 @media(max-width:520px){.wrap{width:min(100% - 26px,1120px)}.nav{height:60px}.navlinks{display:none}.hero h1{letter-spacing:-1.8px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:16px}.metric span{font-size:10px}.provider-grid{gap:9px}.provider{padding:14px;min-height:185px}.provider-results{grid-template-columns:1fr}.section h2{font-size:22px}}
 </style>
@@ -51,15 +75,18 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 </div>
 </section>
 <section class="section" id="live">
-<div class="section-head"><div><h2>Live centre</h2><p class="sub">Search provider destinations and open official event listings.</p></div></div>
-<div class="toolbar"><input class="search" id="provider-search" type="search" placeholder="Search FanCode, SonyLIV, cricket…" aria-label="Search providers"><div class="filters" role="group" aria-label="Provider filter"><button class="filter" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="fancode" aria-pressed="false">FanCode</button><button class="filter" data-filter="sonyliv" aria-pressed="false">SonyLIV</button><button class="filter" data-filter="willow" aria-pressed="false">Willow</button><button class="filter" data-filter="prime" aria-pressed="false">Prime Video</button></div></div>
-<div class="provider-results" id="provider-results">
-<div class="result" data-provider="fancode"><div><strong>FanCode sports</strong><small>Official event and live coverage listings</small></div><a href="https://www.fancode.com/" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
-<div class="result" data-provider="sonyliv"><div><strong>SonyLIV sports</strong><small>Official sports and live coverage listings</small></div><a href="https://www.sonyliv.com/" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
-<div class="result" data-provider="willow"><div><strong>Willow cricket</strong><small>Official cricket coverage listings</small></div><a href="https://www.willow.tv/" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
-<div class="result" data-provider="prime"><div><strong>Prime Video sports</strong><small>Official live-event availability</small></div><a href="https://www.primevideo.com/" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+<div class="section-head"><div><h2>Live & upcoming matches</h2><p class="sub">Match listings refreshed from FanCode and SonyLIV data feeds.</p></div></div>
+<div class="match-toolbar">
+  <input class="search" id="match-search" type="search" placeholder="Search teams, tournaments or sports…" aria-label="Search matches">
+  <div class="match-tabs" role="group" aria-label="Match status">
+    <button class="match-tab" data-status="ALL" aria-pressed="true">All matches</button>
+    <button class="match-tab" data-status="LIVE" aria-pressed="false">🔴 Live</button>
+    <button class="match-tab" data-status="UPCOMING" aria-pressed="false">Upcoming</button>
+  </div>
 </div>
-<p class="sub" id="no-results" hidden>No provider matches that search.</p>
+<div class="match-meta"><span id="match-count">Loading match listings…</span><span id="feed-updated"></span></div>
+<div class="match-grid" id="match-grid" aria-live="polite"><div class="match-empty">Fetching the latest event listings…</div></div>
+<p class="source-line" id="source-status">Connecting to event data sources…</p>
 </section>
 <section class="section" id="about">
 <div class="notice"><strong>About Sports Corner</strong><br>This website helps visitors discover official sports streaming destinations. It does not host or proxy broadcasts, extract stream URLs, or bypass subscriptions, DRM, geographic restrictions, or provider access controls. Availability and rights vary by provider and region.</div>
@@ -68,29 +95,96 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 <footer><div class="wrap foot"><span>© <span id="year"></span> Sports Corner</span><span>Independent discovery website · Not affiliated with listed providers</span><a href="/DISCLAIMER.md">Legal information</a></div></footer>
 <script>
 (() => {
-  const search = document.getElementById('provider-search');
-  const rows = [...document.querySelectorAll('.result')];
-  const filters = [...document.querySelectorAll('.filter')];
-  let active = 'all';
+  const grid = document.getElementById('match-grid');
+  const search = document.getElementById('match-search');
+  const count = document.getElementById('match-count');
+  const updated = document.getElementById('feed-updated');
+  const sourceStatus = document.getElementById('source-status');
+  const tabs = [...document.querySelectorAll('.match-tab')];
+  let matches = [];
+  let activeStatus = 'ALL';
+
+  const escapeText = value => String(value || '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+
   function render() {
     const query = search.value.trim().toLowerCase();
-    let visible = 0;
-    rows.forEach(row => {
-      const name = row.textContent.toLowerCase();
-      const ok = (active === 'all' || row.dataset.provider === active) && name.includes(query);
-      row.hidden = !ok;
-      if (ok) visible++;
+    const visible = matches.filter(match => {
+      const statusMatch = activeStatus === 'ALL' || match.status === activeStatus;
+      const searchable = [match.title, match.tournament, match.category, match.provider,
+        match.team1, match.team2, match.channel, match.language].join(' ').toLowerCase();
+      return statusMatch && searchable.includes(query);
     });
-    document.getElementById('no-results').hidden = visible !== 0;
-    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === active)));
+
+    count.textContent = visible.length + ' matches' +
+      (activeStatus === 'ALL' ? '' : ' · ' + activeStatus.toLowerCase());
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.status === activeStatus)));
+
+    if (!visible.length) {
+      grid.innerHTML = '<div class="match-empty">No matches found for this filter. Try another sport or search term.</div>';
+      return;
+    }
+
+    grid.innerHTML = visible.map(match => {
+      const live = match.status === 'LIVE';
+      const poster = match.poster
+        ? '<img class="match-poster" src="' + escapeText(match.poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+        : '<div class="match-poster"></div>';
+      const teams = match.team1 && match.team2
+        ? '<p class="match-detail">' + escapeText(match.team1) + ' vs ' + escapeText(match.team2) + '</p>'
+        : '';
+      const details = [match.channel, match.language ? 'Audio: ' + match.language : '', match.startTime]
+        .filter(Boolean).map(escapeText).join(' · ');
+      return '<article class="match-card">' + poster +
+        '<div class="match-body"><div class="match-tags">' +
+        '<span class="match-tag ' + (live ? 'live' : '') + '">' + (live ? '● LIVE' : escapeText(match.status)) + '</span>' +
+        '<span class="match-tag">' + escapeText(match.category) + '</span>' +
+        '<span class="match-tag">' + escapeText(match.provider) + '</span></div>' +
+        '<h3>' + escapeText(match.title) + '</h3>' +
+        '<p class="match-tournament">' + escapeText(match.tournament) + '</p>' + teams +
+        (details ? '<p class="match-detail">' + details + '</p>' : '') +
+        '<div class="match-actions"><span class="match-tag">Official provider</span>' +
+        '<a href="' + escapeText(match.providerUrl) + '" target="_blank" rel="noopener noreferrer">View on ' +
+        escapeText(match.provider) + ' ↗</a></div></div></article>';
+    }).join('');
   }
+
+  async function loadMatches() {
+    try {
+      const response = await fetch('/api/streams', {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      const data = await response.json();
+      if (!response.ok || data.status !== 'success') {
+        throw new Error(data.message || 'Event feeds are temporarily unavailable');
+      }
+      matches = Array.isArray(data.matches) ? data.matches : [];
+      updated.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      const connected = (data.sources || []).filter(source => source.status === 'connected');
+      sourceStatus.textContent = connected.map(source =>
+        source.name + (source.count != null ? ' (' + source.count + ')' : '')
+      ).join(' · ') + ' · refreshes automatically every minute';
+      document.getElementById('service-status').textContent = 'Live listings connected';
+      render();
+    } catch (error) {
+      count.textContent = 'Match data unavailable';
+      grid.innerHTML = '<div class="match-empty">We could not load the event feeds just now. Please try again shortly.<br><br><button class="filter" id="retry-matches" type="button">Retry</button></div>';
+      document.getElementById('retry-matches')?.addEventListener('click', loadMatches);
+      sourceStatus.textContent = error.message;
+      document.getElementById('service-status').textContent = 'Directory available';
+    }
+  }
+
   search.addEventListener('input', render);
-  filters.forEach(button => button.addEventListener('click', () => { active = button.dataset.filter; render(); }));
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    activeStatus = tab.dataset.status;
+    render();
+  }));
   document.getElementById('year').textContent = new Date().getFullYear();
-  fetch('/api/streams', {headers:{Accept:'application/json'}, cache:'no-store'})
-    .then(response => { if (!response.ok) throw new Error('API unavailable'); return response.json(); })
-    .then(data => { if (data.status === 'success') document.getElementById('service-status').textContent = 'Services ready'; })
-    .catch(() => { document.getElementById('service-status').textContent = 'Directory available'; });
+  loadMatches();
+  window.setInterval(loadMatches, 60000);
 })();
 </script>
 </body>
