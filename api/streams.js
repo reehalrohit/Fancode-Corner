@@ -115,7 +115,7 @@ function normalizeSony(item) {
   const live = item.isLive === true || String(item.isLive).toLowerCase() === "true";
   const contentId = String(item.contentId ?? "");
   const rawEventName = cleanText(item.match_name, cleanText(item.event_name, "Sports event"));
-  const title = rawEventName.replace(/^Upcoming\\s*[-:]\\s*/i, "");
+  const title = rawEventName.replace(/^Upcoming\s*[-:]\s*/i, "");
   const category = cleanText(item.event_category, "Other");
   const streamUrl = safeSonyStreamUrl(item.video_url || item.pub_url || item.dai_url || "");
   const language = cleanText(item.audioLanguageName, "Original");
@@ -150,7 +150,7 @@ function safeSonyStreamUrl(value) {
       const entries = [...url.searchParams.entries()];
       if (entries.length !== 1 || entries[0][0] !== "hdnea") return "";
       const token = entries[0][1];
-      const expiry = token.match(/(?:^|~)exp=(\\d+)/);
+      const expiry = token.match(/(?:^|~)exp=(\d+)/);
       const signature = token.match(/(?:^|~)hmac=([a-f0-9]+)/i);
       if (!expiry || !signature || Number(expiry[1]) <= Math.floor(Date.now() / 1000) + 10) return "";
     }
