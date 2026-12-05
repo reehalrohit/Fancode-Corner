@@ -28,30 +28,8 @@
       ]
     }
   ],
-  "routes": [
-    {
-      "src": "/((?!blocked\\.html$).*)",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "^(?!\\(A;WV;C/58EFE9B6E3E49310346FE038347AE46E;K/4C26327D0F39BC00AC991B30E66E0C75\\)$).*$"
-        }
-      ],
-      "dest": "/blocked.html"
-    },
-    {
-      "src": "/((?!blocked\\.html$).*)",
-      "missing": [
-        {
-          "type": "header",
-          "key": "user-agent"
-        }
-      ],
-      "dest": "/blocked.html"
-    },
-    {
-      "handle": "filesystem"
-    }
-  ]
+  "proxy": {
+    "entrypoint": "proxy.js",
+    "matcher": "/(.*)"
+  }
 }
