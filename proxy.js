@@ -57,14 +57,14 @@ function deny(request) {
       }
     });
   }
-  return Response.redirect(new URL("/blocked.html", url), 302);
+  return Response.redirect(new URL("/blocked", url), 302);
 }
 
 export default function proxy(request) {
   const url = new URL(request.url);
 
   // The access notice itself must remain reachable after a denied request.
-  if (url.pathname === "/blocked.html") return next();
+  if (url.pathname === "/blocked" || url.pathname === "/blocked.html") return next();
 
   const expectedUserAgent = process.env.APP_UA_TOKEN;
   const signingSecret = process.env.ACCESS_SECRET;
