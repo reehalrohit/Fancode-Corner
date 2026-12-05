@@ -155,7 +155,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
         try {
           const stream = new URL(preferred.url);
           if (stream.protocol === 'https:' &&
-              ['in-mc-vod.fancode.com','in-mc-flive.fancode.com'].includes(stream.hostname)) {
+              ['in-mc-vod.fancode.com','in-mc-flive.fancode.com','sonyeventsglobal.akamaized.net'].includes(stream.hostname)) {
             watchHref = 'intent://' + stream.host + stream.pathname + stream.search +
               '#Intent;scheme=https;package=' + nsPackage +
               ';S.browser_fallback_url=' + encodeURIComponent(nsStore) + ';end';
