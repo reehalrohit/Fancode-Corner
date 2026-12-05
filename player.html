@@ -1,37 +1,149 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18"><title>Continue to official provider | Sports Corner</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><meta name="description" content="Sports Corner network player for authorized HLS and MP4 sources.">
+<title>Network Stream Player | Sports Corner</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#080d18;color:#f4f7fb;font:15px/1.5 system-ui,sans-serif}.card{width:min(520px,100%);padding:28px;border:1px solid #263650;border-radius:22px;background:#111a2b;text-align:center}.mark{font-size:38px}.muted{color:#9baac0}.btn{display:inline-block;margin:18px 6px 0;padding:12px 18px;border-radius:12px;background:#3978e8;color:white;text-decoration:none;font-weight:800}.back{background:#1b2940}.warning{margin-top:20px;padding:12px;border:1px solid #354764;border-radius:12px;color:#c5d3e7;font-size:12px}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--text:#f4f7fb;--muted:#9baac0;--blue:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#1b3157 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(900px,calc(100% - 28px));margin:auto}header{border-bottom:1px solid var(--line);background:#080d18ef}
+.nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:850;letter-spacing:.3px}.back{color:#b8c9e2;font-size:13px}
+main{padding:34px 0 50px}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-1px;margin:0 0 8px}.muted{color:var(--muted)}
+.player-shell{overflow:hidden;background:#000;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px #0006}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
+.status{padding:11px 14px;background:#111a2b;color:#c7d6eb;font-size:12px;min-height:42px}
+.panel{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+label{display:block;font-weight:750;margin-bottom:8px}.input-row{display:flex;gap:9px;align-items:stretch}
+input{flex:1;min-width:0;padding:13px 14px;border-radius:11px;border:1px solid #344866;background:#0b1423;color:var(--text);font:inherit;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6ea8ff22}
+button,.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:12px 15px;background:linear-gradient(135deg,#3479ed,#6759db);color:#fff;font:inherit;font-weight:750;font-size:13px;cursor:pointer}
+.action.secondary{background:#1b2940;border:1px solid #344866}
+.action[aria-disabled=true]{opacity:.45;pointer-events:none}
+.actions,.event-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.help{font-size:12px;color:var(--muted);margin:10px 0 0}
+.notice{margin-top:16px;padding:14px;border:1px solid #67532b;background:#211b10;border-radius:13px;color:#e9d6a8;font-size:12px}
+.event-actions a{color:#b8d2ff;font-size:13px;font-weight:750}
+@media(max-width:560px){.input-row{flex-direction:column}.input-row button{min-height:46px}.panel{padding:14px}.nav{height:58px}}
 </style>
 </head>
-<body><main class="card"><div class="mark">🏏</div><h1 id="title">Continue to provider</h1><p class="muted" id="description">Sports Corner opens coverage on the official provider website.</p><a class="btn" id="continue" href="https://www.fancode.com/" target="_blank" rel="noopener noreferrer">Open official provider ↗</a><a class="btn back" href="/">Back to Sports Corner</a><div class="warning">Playback is handled by the provider. A valid subscription or account may be required. Sports Corner does not host or proxy video streams.</div></main>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/">🏏 SPORTS CORNER</a><a class="back" href="/">← Back to matches</a></div></header>
+<main class="wrap">
+  <section style="margin-bottom:20px">
+    <p class="muted" style="margin:0 0 7px">NETWORK STREAM PLAYER</p>
+    <h1 id="event-title">Watch in Sports Corner</h1>
+    <p class="muted" id="event-meta" style="margin:8px 0 0">Play an authorized HLS or MP4 network stream here, or hand its URL to a compatible external player.</p>
+    <div class="event-actions"><a id="official-link" href="https://www.fancode.com/" target="_blank" rel="noopener noreferrer">Open official provider ↗</a></div>
+  </section>
+  <section class="player-shell" aria-label="Video player">
+    <video id="video" controls playsinline preload="metadata"></video>
+    <div class="status" id="player-status" role="status" aria-live="polite">Add an authorized stream URL below to start playback.</div>
+  </section>
+  <section class="panel">
+    <label for="stream-url">Network stream URL</label>
+    <div class="input-row">
+      <input id="stream-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/live/playlist.m3u8">
+      <button id="play-button" type="button">▶ Play here</button>
+    </div>
+    <div class="actions">
+      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open in Network stream player ↗</a>
+      <button class="action secondary" id="stop-button" type="button">Stop playback</button>
+    </div>
+    <p class="help">Supported: HTTPS HLS (.m3u8) and direct MP4 URLs. HLS.js playback requires the source host to permit browser access (CORS). Other formats can be opened in a compatible external player.</p>
+  </section>
+  <div class="notice"><strong>Access and rights:</strong> Use only stream URLs you own or are authorized to access. Some broadcasts require an official account, subscription, or regional access. This player does not obtain stream URLs, bypass DRM, remove access controls, or proxy broadcasts. The event feeds provide metadata, not verified playback rights or official in-page stream URLs.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <script>
 (() => {
- const providers = {
-  fancode:{name:'FanCode',url:'https://www.fancode.com/',hosts:['fancode.com']},
-  sonyliv:{name:'SonyLIV',url:'https://www.sonyliv.com/',hosts:['sonyliv.com']},
-  willow:{name:'Willow',url:'https://www.willow.tv/',hosts:['willow.tv']},
-  prime:{name:'Prime Video',url:'https://www.primevideo.com/',hosts:['primevideo.com']}
- };
- const params = new URLSearchParams(location.search);
- const key = (params.get('provider') || 'fancode').toLowerCase();
- const provider = providers[key] || providers.fancode;
- let destination = provider.url;
- const candidate = params.get('url');
- if (candidate) {
-  try {
-   const parsed = new URL(candidate);
-   const allowed = parsed.protocol === 'https:' && provider.hosts.some(host => parsed.hostname === host || parsed.hostname.endsWith('.' + host));
-   if (allowed) destination = parsed.href;
-  } catch {}
- }
- document.getElementById('title').textContent = 'Continue to ' + provider.name;
- document.getElementById('description').textContent = 'You are leaving Sports Corner and opening ' + provider.name + '.';
- const link = document.getElementById('continue');
- link.href = destination;
- link.textContent = 'Open ' + provider.name + ' ↗';
+  const params = new URLSearchParams(location.search);
+  const matchId = params.get('matchId') || '';
+  const title = document.getElementById('event-title');
+  const meta = document.getElementById('event-meta');
+  const official = document.getElementById('official-link');
+  const input = document.getElementById('stream-url');
+  const video = document.getElementById('video');
+  const status = document.getElementById('player-status');
+  const external = document.getElementById('external-player');
+  let hls = null;
+  const setStatus = message => { status.textContent = message; };
+
+  async function loadMatch() {
+    if (!matchId) return;
+    try {
+      const response = await fetch('/api/streams', {headers:{Accept:'application/json'},cache:'no-store'});
+      if (!response.ok) throw new Error('Event details are temporarily unavailable.');
+      const data = await response.json();
+      const match = Array.isArray(data.matches) ? data.matches.find(item => item.id === matchId) : null;
+      if (!match) throw new Error('This event is no longer present in the latest feed.');
+      title.textContent = match.title || 'Watch in Sports Corner';
+      meta.textContent = [match.provider,match.tournament,match.status].filter(Boolean).join(' · ') +
+        '. Add an authorized network stream URL below to play here.';
+      official.href = match.providerUrl || 'https://www.fancode.com/';
+      official.textContent = 'Open ' + (match.provider || 'official provider') + ' ↗';
+      document.title = (match.title || 'Network Stream Player') + ' | Sports Corner';
+    } catch (error) { meta.textContent = error.message + ' You can still use this player with an authorized network stream URL.'; }
+  }
+
+  function stopPlayback() {
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause(); video.removeAttribute('src'); video.load();
+    external.href = '#'; external.setAttribute('aria-disabled','true');
+    setStatus('Playback stopped. Add a stream URL to play again.');
+  }
+
+  function validateUrl(value) {
+    let parsed;
+    try { parsed = new URL(value); } catch { throw new Error('Enter a complete stream URL.'); }
+    if (parsed.protocol !== 'https:') throw new Error('For this secure website, enter an HTTPS stream URL.');
+    if (parsed.username || parsed.password) throw new Error('URLs containing embedded credentials are not supported.');
+    return parsed;
+  }
+
+  async function playStream() {
+    let parsed;
+    try { parsed = validateUrl(input.value.trim()); }
+    catch (error) { setStatus(error.message); return; }
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause(); video.removeAttribute('src'); video.load();
+    external.href = parsed.href; external.removeAttribute('aria-disabled');
+    const isHls = /\.m3u8$/i.test(parsed.pathname);
+    if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = parsed.href;
+      setStatus('Loading HLS stream in the browser player…');
+    } else if (isHls && window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({enableWorker:true,lowLatencyMode:true});
+      hls.loadSource(parsed.href); hls.attachMedia(video);
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        setStatus('Stream ready. Starting playback…');
+        video.play().catch(() => setStatus('Stream ready. Press Play on the video controls.'));
+      });
+      hls.on(window.Hls.Events.ERROR, (_event,data) => {
+        if (data && data.fatal) setStatus('Playback failed. Check the URL and whether the source permits browser playback (CORS).');
+      });
+      return;
+    } else {
+      video.src = parsed.href;
+      setStatus(isHls ? 'Trying native HLS playback…' : 'Loading media…');
+    }
+    video.play().then(() => setStatus('Playing stream.')).catch(() => {
+      setStatus('Source loaded. Press Play on the video controls if playback did not start.');
+    });
+  }
+
+  document.getElementById('play-button').addEventListener('click',playStream);
+  document.getElementById('stop-button').addEventListener('click',stopPlayback);
+  external.addEventListener('click',event => {
+    if (external.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
+  input.addEventListener('keydown',event => { if (event.key === 'Enter') playStream(); });
+  video.addEventListener('error',() => {
+    if (!hls) setStatus('Playback failed. The URL may be expired, unsupported, blocked by CORS, or unavailable in your region.');
+  });
+  window.addEventListener('beforeunload',() => { if (hls) hls.destroy(); });
+  loadMatch();
 })();
-</script></body></html>
+</script>
+</body>
+</html>

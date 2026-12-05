@@ -15,6 +15,6 @@ Event feeds connected:
 - https://github.com/drmlive/sliv-live-events/blob/main/sonyliv.json
 - https://github.com/sportlive18/nnn-pro/blob/main/sonyliv.json
 
-The API normalizes event metadata and deduplicates SonyLIV items by content ID. Signed media URLs and playback tokens are not returned or used. Match cards send visitors to the official provider websites.
+The API normalizes event metadata and deduplicates SonyLIV items by content ID. Signed media URLs and playback tokens are not returned. Match cards open the in-site network player, where visitors can play an authorized HTTPS HLS/MP4 URL they supply, or continue to the official provider. The player does not extract, proxy, or unlock third-party streams.
 
 No secrets or environment variables are required. The event sources are community-maintained and may be delayed or unavailable.

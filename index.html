@@ -38,6 +38,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 .match-detail{font-size:11px;color:var(--muted);margin:4px 0}
 .match-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .match-actions a{font-size:12px;color:#a9caff;font-weight:800}
+.match-actions{flex-wrap:wrap}
+.match-actions a.watch-link{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3479ed,#6759db);color:#fff;padding:9px 11px;border-radius:10px;white-space:normal}
+
 .match-empty{grid-column:1/-1;border:1px dashed #354764;border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
 .source-line{font-size:11px;color:var(--muted);margin-top:14px}
 @media(max-width:850px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -136,6 +139,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
         : '';
       const details = [match.channel, match.language ? 'Audio: ' + match.language : '', match.startTime]
         .filter(Boolean).map(escapeText).join(' · ');
+      const playerUrl = '/player.html?matchId=' + encodeURIComponent(match.id);
+      const watchLabel = live ? '▶ Watch live here' : 'Open network player';
       return '<article class="match-card">' + poster +
         '<div class="match-body"><div class="match-tags">' +
         '<span class="match-tag ' + (live ? 'live' : '') + '">' + (live ? '● LIVE' : escapeText(match.status)) + '</span>' +
@@ -144,9 +149,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
         '<h3>' + escapeText(match.title) + '</h3>' +
         '<p class="match-tournament">' + escapeText(match.tournament) + '</p>' + teams +
         (details ? '<p class="match-detail">' + details + '</p>' : '') +
-        '<div class="match-actions"><span class="match-tag">Official provider</span>' +
-        '<a href="' + escapeText(match.providerUrl) + '" target="_blank" rel="noopener noreferrer">View on ' +
-        escapeText(match.provider) + ' ↗</a></div></div></article>';
+        '<div class="match-actions"><a class="watch-link" href="' + escapeText(playerUrl) + '">' + watchLabel + ' ↗</a>' +
+        '<a href="' + escapeText(match.providerUrl) + '" target="_blank" rel="noopener noreferrer">Official provider ↗</a></div></div></article>';
     }).join('');
   }
 
