@@ -1,23 +1,16 @@
-Sports Corner — App-only + Exact Blocking Diagnostics
+SPORTS CORNER — PUBLIC WEBSITE DEPLOYMENT
 
-Deploy the entire folder to Vercel.
+1. Import reehalrohit/Fancode-Corner into Vercel.
+2. Set the project root to the repository root.
+3. No build command, output directory, or environment variables are required.
+4. Deploy the main branch.
 
-Required Vercel environment variables:
-  APP_UA_TOKEN=K/4D8P7X2N9LQ
-  ACCESS_SECRET=<long random secret>
-  ACCESS_STRICT=false
+Checks:
+- Homepage: /
+- Provider directory API: /api/streams
+- Official provider handoff: /player.html?provider=fancode
 
-Optional:
-  IPAPI_KEY=<ipapi.is API key>
+The website no longer requires APP_UA_TOKEN, ACCESS_SECRET, ACCESS_STRICT or IPAPI_KEY.
+The legacy app-gate endpoints are not used by the public website.
 
-Notes:
-- APP_UA_TOKEN is checked in /api/client-check.js and /api/streams.js.
-- ACCESS_SECRET signs the short-lived IP-bound sc_access cookie.
-- IPAPI_KEY enables VPN/proxy/Tor/datacenter detection.
-- ACCESS_STRICT=true blocks access when the IP provider cannot be reached.
-- Without IPAPI_KEY, IP classification is explicitly reported as skipped.
-- Do not commit real secrets or API keys to GitHub.
-
-
-DIAGNOSTICS UPDATE
-The frontend now shows the actual /api/streams HTTP status and a compact server response preview when the endpoint returns non-JSON. This is useful for detecting Vercel 404/500/502 responses or runtime failures instead of displaying a generic STREAM_SERVER_ERROR message.
+Live-event schedules require an authorized provider API. Do not add unlicensed stream playlists, extract signed stream URLs, or bypass provider access controls.
