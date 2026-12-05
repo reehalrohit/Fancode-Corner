@@ -131,7 +131,7 @@ function normalizeSony(item) {
   return {
     id: "sonyliv-" + contentId, provider: "SonyLIV", providerId: "sonyliv",
     providerUrl: "https://www.sonyliv.com/", category,
-    title: eventName.replace(/^Upcoming\\s*[-:]\\s*/i, ""),
+    title: eventName.replace(/^Upcoming\s*[-:]\s*/i, ""),
     tournament: cleanText(item.event_name), team1: "", team2: "",
     status: live ? "LIVE" : "UPCOMING", startTime: "",
     language: cleanText(item.audioLanguageName),
@@ -168,7 +168,7 @@ function normalizeSonyPlayback(item, status) {
   return {
     id: "sonyliv-" + String(item.contentId ?? ""), provider: "SonyLIV", providerId: "sonyliv",
     providerUrl: "https://www.sonyliv.com/", category: cleanText(genres[0], "Other"),
-    title: cleanText(info.episodeTitle, cleanText(info.title, "Sports event")).replace(/^Upcoming\\s*[-:]\\s*/i, ""),
+    title: cleanText(info.episodeTitle, cleanText(info.title, "Sports event")).replace(/^Upcoming\s*[-:]\s*/i, ""),
     tournament: cleanText(info.title), team1: "", team2: "", status,
     startTime: cleanText(item.air_dates?.contractStartDate), language,
     channel: cleanText(streamInfo.broadcast_channel),
