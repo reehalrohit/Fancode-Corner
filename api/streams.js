@@ -22,6 +22,12 @@ const SOURCES = [
     name: "SonyLIV",
     url: "https://raw.githubusercontent.com/sportlive18/nnn-pro/main/sonyliv.json",
     providerUrl: "https://www.sonyliv.com/"
+  },
+  {
+    id: "sonyliv_playback",
+    name: "SonyLIV Playback",
+    url: "https://raw.githubusercontent.com/sportlive18/nnn-pro/main/sonyliv2.json",
+    providerUrl: "https://www.sonyliv.com/"
   }
 ];
 
@@ -122,25 +128,53 @@ function normalizeSony(item) {
   const contentId = String(item.contentId ?? "");
   const eventName = cleanText(item.match_name, cleanText(item.event_name, "Sports event"));
   const category = cleanText(item.event_category, "Other");
-
   return {
-    id: "sonyliv-" + contentId,
-    provider: "SonyLIV",
-    providerId: "sonyliv",
-    providerUrl: "https://www.sonyliv.com/",
-    category,
-    title: eventName.replace(/^Upcoming\s*[-:]\s*/i, ""),
-    tournament: cleanText(item.event_name),
-    team1: "",
-    team2: "",
-    status: live ? "LIVE" : "UPCOMING",
-    startTime: "",
+    id: "sonyliv-" + contentId, provider: "SonyLIV", providerId: "sonyliv",
+    providerUrl: "https://www.sonyliv.com/", category,
+    title: eventName.replace(/^Upcoming\\s*[-:]\\s*/i, ""),
+    tournament: cleanText(item.event_name), team1: "", team2: "",
+    status: live ? "LIVE" : "UPCOMING", startTime: "",
     language: cleanText(item.audioLanguageName),
-    channel: cleanText(item.broadcast_channel),
-    poster: safePoster(item.src)
+    channel: cleanText(item.broadcast_channel), poster: safePoster(item.src)
   };
 }
 
+function safeSonyStreamUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "sonyeventsglobal.akamaized.net" &&
+      url.pathname.endsWith(".m3u8") && !url.username && !url.password && !url.search && !url.hash ? url.href : "";
+  } catch { return ""; }
+}
+
+function normalizeSonyPlayback(item, status) {
+  const info = item.video_info || {};
+  const streamInfo = item.stream_info || {};
+  const imageInfo = item.image_cdn || {};
+  const audioLinks = Array.isArray(item.multiple_audio_links) ? item.multiple_audio_links : [];
+  const streams = [];
+  for (const audio of audioLinks) {
+    const data = audio && audio.data ? audio.data : {};
+    const url = safeSonyStreamUrl(data.Playback_videoURL);
+    if (!url) continue;
+    const language = cleanText(audio.language, cleanText(audio.lang_code, "Original"));
+    if (!streams.some(group => group.language === language)) {
+      streams.push({ language, variants: [{ quality: "Auto", url }] });
+    }
+  }
+  const genres = Array.isArray(info.genres) ? info.genres : [];
+  const audioLanguages = Array.isArray(streamInfo.audio_language_list) ? streamInfo.audio_language_list : [];
+  const language = cleanText(audioLanguages[0]?.lang_label, cleanText(audioLanguages[0]?.lang_code, ""));
+  return {
+    id: "sonyliv-" + String(item.contentId ?? ""), provider: "SonyLIV", providerId: "sonyliv",
+    providerUrl: "https://www.sonyliv.com/", category: cleanText(genres[0], "Other"),
+    title: cleanText(info.episodeTitle, cleanText(info.title, "Sports event")).replace(/^Upcoming\\s*[-:]\\s*/i, ""),
+    tournament: cleanText(info.title), team1: "", team2: "", status,
+    startTime: cleanText(item.air_dates?.contractStartDate), language,
+    channel: cleanText(streamInfo.broadcast_channel),
+    poster: safePoster(imageInfo.thumbnail || imageInfo.landscape_thumb), streams
+  };
+}
 async function loadSource(source) {
   const response = await fetch(source.url, {
     headers: { Accept: "application/json" },
@@ -150,20 +184,25 @@ async function loadSource(source) {
   if (!response.ok) throw new Error("HTTP " + response.status);
 
   const payload = await response.json();
-  if (!payload || !Array.isArray(payload.matches)) {
-    throw new Error("Unexpected feed format");
+  let matches;
+  let updatedAt;
+  if (source.id === "sonyliv_playback") {
+    if (!payload || !Array.isArray(payload.data) || !Array.isArray(payload.upcoming)) {
+      throw new Error("Unexpected SonyLIV playback feed format");
+    }
+    matches = [
+      ...payload.data.slice(0, 150).map(item => normalizeSonyPlayback(item, "LIVE")),
+      ...payload.upcoming.slice(0, 150).map(item => normalizeSonyPlayback(item, "UPCOMING"))
+    ];
+    updatedAt = cleanText(payload.last_updated);
+  } else {
+    if (!payload || !Array.isArray(payload.matches)) throw new Error("Unexpected feed format");
+    const normalizer = source.id === "fancode" ? normalizeFanCode :
+      source.id === "fancode_streams" ? normalizeFanCodeStreams : normalizeSony;
+    matches = payload.matches.slice(0, 300).map(normalizer);
+    updatedAt = cleanText(payload["last update time"]);
   }
-
-  const normalizer = source.id === "fancode" ? normalizeFanCode :
-    source.id === "fancode_streams" ? normalizeFanCodeStreams : normalizeSony;
-  const matches = payload.matches.slice(0, 300).map(normalizer);
-
-  return {
-    id: source.id,
-    name: source.name,
-    updatedAt: cleanText(payload["last update time"]),
-    matches
-  };
+  return { id: source.id, name: source.name, updatedAt, matches };
 }
 
 export default async function handler(req, res) {
@@ -236,6 +275,6 @@ export default async function handler(req, res) {
     upcomingCount: combined.filter(match => match.status === "UPCOMING").length,
     matches: combined,
     sources: sourceStatus,
-    notice: "FanCode event metadata is enriched with language- and quality-specific HLS destinations from the configured playback feed. Destinations may expire or be unavailable; use only streams you are authorized to access. Sports Corner does not host or proxy video."
+    notice: "FanCode and SonyLIV event metadata may be enriched with authorized HLS playback destinations. SonyLIV playback entries are accepted only as direct, unsigned HTTPS master playlists from the approved CDN; expiring signed URLs and third-party proxy playlists are excluded. Streams may be unavailable; Sports Corner does not host or proxy video."
   });
 }
