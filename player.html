@@ -47,7 +47,9 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
       <button id="play-button" type="button">▶ Play here</button>
     </div>
     <div class="actions">
-      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open in Network stream player ↗</a>
+      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open stream URL ↗</a>
+      <a class="action secondary" href="https://play.google.com/store/apps/details?id=com.genuine.leone" target="_blank" rel="noopener noreferrer">Install / Open NS Player ↗</a>
+      <button class="action secondary" id="open-ns-player" type="button">Send stream to NS Player ↗</button>
       <button class="action secondary" id="stop-button" type="button">Stop playback</button>
     </div>
     <p class="help">Supported: HTTPS HLS (.m3u8) and direct MP4 URLs. HLS.js playback requires the source host to permit browser access (CORS). Other formats can be opened in a compatible external player.</p>
@@ -66,6 +68,9 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
   const video = document.getElementById('video');
   const status = document.getElementById('player-status');
   const external = document.getElementById('external-player');
+  const nsPlayerButton = document.getElementById('open-ns-player');
+  const nsPlayerStore = 'https://play.google.com/store/apps/details?id=com.genuine.leone';
+  let activeStreamUrl = '';
   let hls = null;
   const setStatus = message => { status.textContent = message; };
 
@@ -89,6 +94,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
   function stopPlayback() {
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
+    activeStreamUrl = '';
     external.href = '#'; external.setAttribute('aria-disabled','true');
     setStatus('Playback stopped. Add a stream URL to play again.');
   }
@@ -107,6 +113,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     catch (error) { setStatus(error.message); return; }
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
+    activeStreamUrl = parsed.href;
     external.href = parsed.href; external.removeAttribute('aria-disabled');
     const isHls = /\.m3u8$/i.test(parsed.pathname);
     if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -133,6 +140,21 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
   }
 
   document.getElementById('play-button').addEventListener('click',playStream);
+  nsPlayerButton.addEventListener('click',() => {
+    let parsed;
+    try { parsed = validateUrl(activeStreamUrl || input.value.trim()); }
+    catch (error) { setStatus(error.message + ' Enter a valid HTTPS stream URL first.'); return; }
+    if (!/Android/i.test(navigator.userAgent)) {
+      window.open(nsPlayerStore,'_blank','noopener,noreferrer');
+      setStatus('NS Player is an Android app. Open this page on Android to send a stream URL to it.');
+      return;
+    }
+    const intent = 'intent://' + parsed.href.replace(/^https:\/\//i,'') +
+      '#Intent;scheme=https;package=com.genuine.leone;action=android.intent.action.VIEW;S.browser_fallback_url=' +
+      encodeURIComponent(nsPlayerStore) + ';end';
+    window.location.href = intent;
+    setStatus('Opening NS Player. If it cannot accept this stream URL, install it from Google Play.');
+  });
   document.getElementById('stop-button').addEventListener('click',stopPlayback);
   external.addEventListener('click',event => {
     if (external.getAttribute('aria-disabled') === 'true') event.preventDefault();
