@@ -20,13 +20,13 @@ const SOURCES = [
   {
     id: "sonyliv",
     name: "SonyLIV",
-    url: "https://raw.githubusercontent.com/sportlive18/nnn-pro/main/sonyliv.json",
+    url: "https://raw.githubusercontent.com/sportlive18/Sonyliv-Playlist-Autoupdate/main/sonyliv.json",
     providerUrl: "https://www.sonyliv.com/"
   },
   {
     id: "sonyliv_playback",
     name: "SonyLIV Playback",
-    url: "https://raw.githubusercontent.com/sportlive18/nnn-pro/main/sonyliv2.json",
+    url: "https://raw.githubusercontent.com/sportlive18/Sonyliv-Playlist-Autoupdate/main/sonyliv2.json",
     providerUrl: "https://www.sonyliv.com/"
   }
 ];
