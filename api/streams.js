@@ -6,6 +6,12 @@ const SOURCES = [
     providerUrl: "https://www.fancode.com/"
   },
   {
+    id: "fancode_streams",
+    name: "FanCode Playback",
+    url: "https://raw.githubusercontent.com/sportlive18/Fancode-New-Auto-Update/main/fancode3.json",
+    providerUrl: "https://www.fancode.com/"
+  },
+  {
     id: "sonyliv",
     name: "SonyLIV",
     url: "https://raw.githubusercontent.com/drmlive/sliv-live-events/main/sonyliv.json",
@@ -67,6 +73,50 @@ function normalizeFanCode(item) {
   };
 }
 
+function safeStreamUrl(value) {
+  try {
+    const url = new URL(value);
+    const allowedHosts = new Set(["in-mc-vod.fancode.com", "in-mc-flive.fancode.com"]);
+    return url.protocol === "https:" && allowedHosts.has(url.hostname) &&
+      url.pathname.endsWith(".m3u8") && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeFanCodeStreams(item) {
+  const statusText = cleanText(item.status, "UPCOMING").toUpperCase();
+  const status = statusText.includes("LIVE") ? "LIVE" :
+    statusText.includes("COMPLET") || statusText.includes("ENDED") ? "COMPLETED" : "UPCOMING";
+  const streams = [];
+  const languageMap = item.auto_streams && typeof item.auto_streams === "object" ? item.auto_streams : {};
+  for (const [language, languageData] of Object.entries(languageMap)) {
+    const rawVariants = languageData && languageData.streams &&
+      typeof languageData.streams === "object" ? languageData.streams : {};
+    const variants = Object.entries(rawVariants)
+      .map(([quality, url]) => ({ quality: cleanText(quality), url: safeStreamUrl(url) }))
+      .filter(variant => variant.quality && variant.url);
+    if (variants.length) streams.push({ language: cleanText(language, "Original"), variants });
+  }
+  return {
+    id: "fancode-" + String(item.match_id ?? ""),
+    provider: "FanCode",
+    providerId: "fancode",
+    providerUrl: "https://www.fancode.com/",
+    category: cleanText(item.category, "Other"),
+    title: cleanText(item.title, "Sports event"),
+    tournament: cleanText(item.tournament),
+    team1: cleanText(item.team?.[0]?.name),
+    team2: cleanText(item.team?.[1]?.name),
+    status,
+    startTime: cleanText(item.startTime),
+    language: cleanText(item.language),
+    channel: "",
+    poster: safePoster(item.image),
+    streams
+  };
+}
+
 function normalizeSony(item) {
   const live = item.isLive === true || String(item.isLive).toLowerCase() === "true";
   const contentId = String(item.contentId ?? "");
@@ -104,9 +154,9 @@ async function loadSource(source) {
     throw new Error("Unexpected feed format");
   }
 
-  const matches = payload.matches.slice(0, 300).map(source.id === "fancode"
-    ? normalizeFanCode
-    : normalizeSony);
+  const normalizer = source.id === "fancode" ? normalizeFanCode :
+    source.id === "fancode_streams" ? normalizeFanCodeStreams : normalizeSony;
+  const matches = payload.matches.slice(0, 300).map(normalizer);
 
   return {
     id: source.id,
@@ -133,7 +183,7 @@ export default async function handler(req, res) {
   const results = await Promise.allSettled(SOURCES.map(loadSource));
   const sourceStatus = [];
   const combined = [];
-  const seen = new Set();
+  const byId = new Map();
 
   results.forEach((result, index) => {
     const source = SOURCES[index];
@@ -156,8 +206,16 @@ export default async function handler(req, res) {
     });
 
     for (const match of feed.matches) {
-      if (!match.id || seen.has(match.id)) continue;
-      seen.add(match.id);
+      if (!match.id) continue;
+      const existing = byId.get(match.id);
+      if (existing) {
+        if (Array.isArray(match.streams) && match.streams.length) existing.streams = match.streams;
+        if (match.poster && !existing.poster) existing.poster = match.poster;
+        if (match.team1 && !existing.team1) existing.team1 = match.team1;
+        if (match.team2 && !existing.team2) existing.team2 = match.team2;
+        continue;
+      }
+      byId.set(match.id, match);
       combined.push(match);
     }
   });
@@ -178,6 +236,6 @@ export default async function handler(req, res) {
     upcomingCount: combined.filter(match => match.status === "UPCOMING").length,
     matches: combined,
     sources: sourceStatus,
-    notice: "Listings are sourced from external community-maintained JSON feeds. Viewing takes place on the official provider website. Sports Corner does not host or proxy video."
+    notice: "FanCode event metadata is enriched with language- and quality-specific HLS destinations from the configured playback feed. Destinations may expire or be unavailable; use only streams you are authorized to access. Sports Corner does not host or proxy video."
   });
 }

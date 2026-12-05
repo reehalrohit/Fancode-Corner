@@ -25,6 +25,9 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
 .notice{margin-top:16px;padding:14px;border:1px solid #67532b;background:#211b10;border-radius:13px;color:#e9d6a8;font-size:12px}
 .event-actions a{color:#b8d2ff;font-size:13px;font-weight:750}
 @media(max-width:560px){.input-row{flex-direction:column}.input-row button{min-height:46px}.panel{padding:14px}.nav{height:58px}}
+ .stream-controls{display:grid;gap:12px;margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1423}
+.stream-controls[hidden]{display:none}.stream-select{width:100%;min-width:0;padding:12px;border:1px solid #344866;border-radius:10px;background:#0b1423;color:var(--text);font:inherit}
+.stream-controls label{font-size:13px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -41,13 +44,20 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     <div class="status" id="player-status" role="status" aria-live="polite">Add an authorized stream URL below to start playback.</div>
   </section>
   <section class="panel">
+    <div id="stream-controls" class="stream-controls" hidden>
+      <div class="input-row">
+        <div style="flex:1;min-width:0"><label for="stream-language">Audio language</label><select id="stream-language" class="stream-select"></select></div>
+        <div style="flex:1;min-width:0"><label for="stream-quality">Stream quality</label><select id="stream-quality" class="stream-select"></select></div>
+      </div>
+      <div class="actions"><a class="action" id="ns-player-link" href="#" aria-disabled="true">▶ Open in NS Player</a></div>
+    </div>
     <label for="stream-url">Network stream URL</label>
     <div class="input-row">
       <input id="stream-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/live/playlist.m3u8">
       <button id="play-button" type="button">▶ Play here</button>
     </div>
     <div class="actions">
-      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open in Network stream player ↗</a>
+      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open external player ↗</a>
       <button class="action secondary" id="stop-button" type="button">Stop playback</button>
     </div>
     <p class="help">Supported: HTTPS HLS (.m3u8) and direct MP4 URLs. HLS.js playback requires the source host to permit browser access (CORS). Other formats can be opened in a compatible external player.</p>
@@ -66,8 +76,85 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
   const video = document.getElementById('video');
   const status = document.getElementById('player-status');
   const external = document.getElementById('external-player');
+  const nsLink = document.getElementById('ns-player-link');
+  const streamControls = document.getElementById('stream-controls');
+  const languageSelect = document.getElementById('stream-language');
+  const qualitySelect = document.getElementById('stream-quality');
+  const NS_PACKAGE = 'com.genuine.leone';
+  const NS_STORE = 'https://play.google.com/store/apps/details?id=' + NS_PACKAGE;
   let hls = null;
+  let hlsStreams = [];
   const setStatus = message => { status.textContent = message; };
+
+  function validateUrl(value) {
+    let parsed;
+    try { parsed = new URL(value); } catch { throw new Error('Enter a complete stream URL.'); }
+    if (parsed.protocol !== 'https:') throw new Error('For this secure website, enter an HTTPS stream URL.');
+    if (parsed.username || parsed.password) throw new Error('URLs containing embedded credentials are not supported.');
+    return parsed;
+  }
+
+  function makeNsIntent(streamUrl) {
+    const parsed = validateUrl(streamUrl);
+    return 'intent://' + parsed.host + parsed.pathname + parsed.search +
+      '#Intent;scheme=https;package=' + NS_PACKAGE +
+      ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
+  }
+
+  function selectedVariant() {
+    const group = hlsStreams.find(item => item.language === languageSelect.value) || hlsStreams[0];
+    if (!group) return null;
+    return group.variants.find(item => item.quality === qualitySelect.value) || group.variants[0] || null;
+  }
+
+  function syncSelectedStream() {
+    const selected = selectedVariant();
+    if (!selected) return;
+    input.value = selected.url;
+    try {
+      const parsed = validateUrl(selected.url);
+      external.href = parsed.href; external.removeAttribute('aria-disabled');
+      nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
+      setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Choose NS Player or Play here.');
+    } catch (error) {
+      external.href = '#'; external.setAttribute('aria-disabled','true');
+      nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
+      setStatus(error.message);
+    }
+  }
+
+  function populateStreams(match) {
+    hlsStreams = Array.isArray(match.streams) ? match.streams : [];
+    if (!hlsStreams.length) {
+      streamControls.hidden = true;
+      meta.textContent += '. No playable stream is currently published for this event.';
+      return;
+    }
+    streamControls.hidden = false;
+    languageSelect.innerHTML = hlsStreams.map(group => {
+      const language = String(group.language || 'Original').replace(/[&<>"']/g, '');
+      return '<option value="' + language + '">' + language + '</option>';
+    }).join('');
+    const preferred = hlsStreams.find(group =>
+      String(group.language).toLowerCase() === String(match.language || '').toLowerCase()
+    ) || hlsStreams[0];
+    languageSelect.value = preferred.language;
+
+    function fillQualities() {
+      const group = hlsStreams.find(item => item.language === languageSelect.value) || hlsStreams[0];
+      const qualities = group ? group.variants : [];
+      qualitySelect.innerHTML = qualities.map(item => {
+        const quality = String(item.quality).replace(/[^a-zA-Z0-9]/g, '');
+        return '<option value="' + quality + '">' + quality + '</option>';
+      }).join('');
+      qualitySelect.value = qualities.some(item => item.quality === '720p') ? '720p' :
+        qualities.some(item => item.quality === '1080p') ? '1080p' : (qualities[0]?.quality || '');
+      syncSelectedStream();
+    }
+    languageSelect.addEventListener('change', fillQualities);
+    qualitySelect.addEventListener('change', syncSelectedStream);
+    fillQualities();
+  }
 
   async function loadMatch() {
     if (!matchId) return;
@@ -78,27 +165,21 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
       const match = Array.isArray(data.matches) ? data.matches.find(item => item.id === matchId) : null;
       if (!match) throw new Error('This event is no longer present in the latest feed.');
       title.textContent = match.title || 'Watch in Sports Corner';
-      meta.textContent = [match.provider,match.tournament,match.status].filter(Boolean).join(' · ') +
-        '. Add an authorized network stream URL below to play here.';
+      meta.textContent = [match.provider,match.tournament,match.status].filter(Boolean).join(' · ');
       official.href = match.providerUrl || 'https://www.fancode.com/';
       official.textContent = 'Open ' + (match.provider || 'official provider') + ' ↗';
       document.title = (match.title || 'Network Stream Player') + ' | Sports Corner';
-    } catch (error) { meta.textContent = error.message + ' You can still use this player with an authorized network stream URL.'; }
+      populateStreams(match);
+    } catch (error) {
+      meta.textContent = error.message + ' You can still use this player with an authorized HTTPS stream URL.';
+    }
   }
 
   function stopPlayback() {
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
     external.href = '#'; external.setAttribute('aria-disabled','true');
-    setStatus('Playback stopped. Add a stream URL to play again.');
-  }
-
-  function validateUrl(value) {
-    let parsed;
-    try { parsed = new URL(value); } catch { throw new Error('Enter a complete stream URL.'); }
-    if (parsed.protocol !== 'https:') throw new Error('For this secure website, enter an HTTPS stream URL.');
-    if (parsed.username || parsed.password) throw new Error('URLs containing embedded credentials are not supported.');
-    return parsed;
+    setStatus('Playback stopped. Select a stream or enter an authorized URL.');
   }
 
   async function playStream() {
@@ -108,6 +189,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
     external.href = parsed.href; external.removeAttribute('aria-disabled');
+    nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
     const isHls = /\.m3u8$/i.test(parsed.pathname);
     if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = parsed.href;
@@ -120,7 +202,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
         video.play().catch(() => setStatus('Stream ready. Press Play on the video controls.'));
       });
       hls.on(window.Hls.Events.ERROR, (_event,data) => {
-        if (data && data.fatal) setStatus('Playback failed. Check the URL and whether the source permits browser playback (CORS).');
+        if (data && data.fatal) setStatus('Playback failed or browser access is blocked. Try NS Player.');
       });
       return;
     } else {
@@ -134,12 +216,25 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
 
   document.getElementById('play-button').addEventListener('click',playStream);
   document.getElementById('stop-button').addEventListener('click',stopPlayback);
+  nsLink.addEventListener('click',event => {
+    if (nsLink.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
   external.addEventListener('click',event => {
     if (external.getAttribute('aria-disabled') === 'true') event.preventDefault();
   });
+  input.addEventListener('input',() => {
+    try {
+      const parsed = validateUrl(input.value.trim());
+      external.href = parsed.href; external.removeAttribute('aria-disabled');
+      nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
+    } catch {
+      external.href = '#'; external.setAttribute('aria-disabled','true');
+      nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
+    }
+  });
   input.addEventListener('keydown',event => { if (event.key === 'Enter') playStream(); });
   video.addEventListener('error',() => {
-    if (!hls) setStatus('Playback failed. The URL may be expired, unsupported, blocked by CORS, or unavailable in your region.');
+    if (!hls) setStatus('Playback failed. The URL may be expired, unsupported, blocked by CORS, or unavailable.');
   });
   window.addEventListener('beforeunload',() => { if (hls) hls.destroy(); });
   loadMatch();
