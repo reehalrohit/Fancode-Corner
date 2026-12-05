@@ -16,18 +16,6 @@ const SOURCES = [
     name: "SonyLIV",
     url: "https://raw.githubusercontent.com/drmlive/sliv-live-events/main/sonyliv.json",
     providerUrl: "https://www.sonyliv.com/"
-  },
-  {
-    id: "sonyliv",
-    name: "SonyLIV",
-    url: "https://raw.githubusercontent.com/sportlive18/Sonyliv-Playlist-Autoupdate/main/sonyliv.json",
-    providerUrl: "https://www.sonyliv.com/"
-  },
-  {
-    id: "sonyliv_playback",
-    name: "SonyLIV Playback",
-    url: "https://raw.githubusercontent.com/sportlive18/Sonyliv-Playlist-Autoupdate/main/sonyliv2.json",
-    providerUrl: "https://www.sonyliv.com/"
   }
 ];
 
@@ -126,24 +114,47 @@ function normalizeFanCodeStreams(item) {
 function normalizeSony(item) {
   const live = item.isLive === true || String(item.isLive).toLowerCase() === "true";
   const contentId = String(item.contentId ?? "");
-  const eventName = cleanText(item.match_name, cleanText(item.event_name, "Sports event"));
+  const rawEventName = cleanText(item.match_name, cleanText(item.event_name, "Sports event"));
+  const title = rawEventName.replace(/^Upcoming\\s*[-:]\\s*/i, "");
   const category = cleanText(item.event_category, "Other");
+  const streamUrl = safeSonyStreamUrl(item.video_url || item.pub_url || item.dai_url || "");
+  const language = cleanText(item.audioLanguageName, "Original");
+  const streams = streamUrl ? [{
+    language,
+    variants: [{ quality: "Auto", url: streamUrl }]
+  }] : [];
+
   return {
     id: "sonyliv-" + contentId, provider: "SonyLIV", providerId: "sonyliv",
     providerUrl: "https://www.sonyliv.com/", category,
-    title: eventName.replace(/^Upcoming\s*[-:]\s*/i, ""),
-    tournament: cleanText(item.event_name), team1: "", team2: "",
+    title,
+    tournament: item.match_name ? cleanText(item.event_name) : "",
+    team1: "", team2: "",
     status: live ? "LIVE" : "UPCOMING", startTime: "",
     language: cleanText(item.audioLanguageName),
-    channel: cleanText(item.broadcast_channel), poster: safePoster(item.src)
+    channel: cleanText(item.broadcast_channel),
+    poster: safePoster(item.src),
+    streams
   };
 }
 
 function safeSonyStreamUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === "sonyeventsglobal.akamaized.net" &&
-      url.pathname.endsWith(".m3u8") && !url.username && !url.password && !url.search && !url.hash ? url.href : "";
+    if (url.protocol !== "https:" || url.hostname !== "sonyeventsglobal.akamaized.net" ||
+        !url.pathname.endsWith(".m3u8") || url.username || url.password || url.hash) return "";
+
+    // SonyLIV's direct CDN may require a short-lived hdnea signature.
+    // Accept only that signature parameter and reject expired links.
+    if (url.search) {
+      const entries = [...url.searchParams.entries()];
+      if (entries.length !== 1 || entries[0][0] !== "hdnea") return "";
+      const token = entries[0][1];
+      const expiry = token.match(/(?:^|~)exp=(\\d+)/);
+      const signature = token.match(/(?:^|~)hmac=([a-f0-9]+)/i);
+      if (!expiry || !signature || Number(expiry[1]) <= Math.floor(Date.now() / 1000) + 10) return "";
+    }
+    return url.href;
   } catch { return ""; }
 }
 
@@ -275,6 +286,6 @@ export default async function handler(req, res) {
     upcomingCount: combined.filter(match => match.status === "UPCOMING").length,
     matches: combined,
     sources: sourceStatus,
-    notice: "FanCode and SonyLIV event metadata may be enriched with authorized HLS playback destinations. SonyLIV playback entries are accepted only as direct, unsigned HTTPS master playlists from the approved CDN; expiring signed URLs and third-party proxy playlists are excluded. Streams may be unavailable; Sports Corner does not host or proxy video."
+    notice: "FanCode and SonyLIV event metadata may be enriched with authorized HLS playback destinations. SonyLIV playback entries are accepted only as direct HTTPS master playlists from the approved CDN; short-lived hdnea signatures are accepted only while valid, and third-party proxy playlists are excluded. Streams may be unavailable; Sports Corner does not host or proxy video."
   });
 }
