@@ -1,20 +1,30 @@
 SPORTS CORNER — EVENT FEED DEPLOYMENT
 
-1. Import reehalrohit/Fancode-Corner into Vercel.
+REPOSITORY
+reehalrohit/Fancode-Corner
+
+DEPLOYMENT
+1. Import the repository into Vercel.
 2. Set the project root to the repository root.
-3. No build command, output directory, or environment variables are required.
+3. No build command, output directory, or environment variables are required by the event aggregation endpoint.
 4. Deploy the configured branch.
 
-Checks:
+CONFIGURED EVENT SOURCES
+
+1. CDN Live TV
+Website: https://cdnlivetv.is/
+API: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
+
+2. StreamFree
+Website: https://streamfree.top/api
+API: https://streamfree.top/api/v1/streams
+
+CHECKS
 - Homepage: /
 - Event data API: /api/streams
 
-Configured event sources:
-- StreamFree listings: https://streamfree.top/api/v1/streams
-- CDN Live TV sports events: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
+PLAYER HANDOFF
+- StreamFree: validated source-provided /embed/{category}/{stream_key} page.
+- CDN Live TV: channel-player page on cdnlivetv.is.
 
-Player handoff:
-- StreamFree: source-provided /embed/{category}/{stream_key} page.
-- CDN Live TV: source-provided /api/v1/channels/player/ page.
-
-The API returns event metadata and validated player-page destinations only. It does not extract, host, modify or proxy underlying broadcasts or bypass provider access controls. Review each source's terms and applicable viewing rights before use.
+The API returns event metadata and player-page destinations only. It does not extract, host, modify or proxy underlying broadcasts or bypass provider access controls. Review each source's terms and applicable viewing rights before use.
