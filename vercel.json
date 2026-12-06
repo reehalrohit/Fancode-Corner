@@ -31,5 +31,11 @@
   "proxy": {
     "entrypoint": "proxy.js",
     "matcher": "/(.*)"
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/daily-access-code",
+      "schedule": "30 18 * * *"
+    }
+  ]
 }
