@@ -5,7 +5,9 @@ A mobile-friendly sports discovery website with event listings from two configur
 ## Features
 
 - Responsive directory for CDN Live TV and StreamFree.
-- Search and status filters for live, upcoming and completed event listings.
+- Search, live/upcoming/completed status filters, and dynamic sport/source filters.
+- Source health with each provider's status and event count.
+- Event summaries for live, upcoming and completed listings.
 - Server-side event aggregation at `/api/streams`.
 - Source-provided player-page handoff from event cards.
 - Vercel serverless API; no build command or environment variables required.
@@ -20,7 +22,7 @@ Website: https://cdnlivetv.is/
 API:
 `https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free`
 
-Provides sports event information, teams, tournaments, schedules, statuses and channel information.
+Provides live, upcoming and finished sports events, teams, tournaments, schedules, statuses and channel information. Events remain visible even when the source has not supplied a player channel yet.
 
 ### 2. StreamFree
 
@@ -29,7 +31,7 @@ Website: https://streamfree.top/api
 API:
 `https://streamfree.top/api/v1/streams`
 
-Provides stream listings, categories, league information, timestamps and source-provided player destinations.
+Provides streams that are currently up, including categories, league information, timestamps and source-provided player destinations. Its documented streams endpoint is not an upcoming-fixture schedule.
 
 ## API
 
