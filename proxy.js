@@ -27,7 +27,7 @@ function readCookie(header, name) {
 
 function validSession(value, secret, now) {
   const [expiryText, signature, extra] = String(value || "").split(".");
-  if (!expiryText || !signature || extra !== undefined || !/^\\d{10,}$/.test(expiryText)) return false;
+  if (!expiryText || !signature || extra !== undefined || !/^\d{10,}$/.test(expiryText)) return false;
   const expiry = Number(expiryText);
   if (!Number.isSafeInteger(expiry) || expiry <= now || expiry > now + SESSION_TTL_SECONDS + 60) return false;
   return constantTimeEqual(signature, signExpiry(expiryText, secret));
@@ -68,6 +68,13 @@ export default function proxy(request) {
 
   // Daily-code page and its verifier are reachable before daily-code validation.
   if (path === "/access-code" || path === "/access-code.html" || path === "/api/access-code") {
+    const response = next();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
+  // Telegram webhooks authenticate with a private Bot API secret header.
+  if (path === "/api/telegram/webhook") {
     const response = next();
     response.headers.set("Cache-Control", "private, no-store");
     return response;
