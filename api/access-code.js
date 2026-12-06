@@ -36,7 +36,38 @@ function secondsUntilIstMidnight() {
   return Math.max(60, 86400 - (values.hour * 3600 + values.minute * 60 + values.second));
 }
 
-export default function handler(req, res) {
+function webhookSecret(secret) {
+  return crypto.createHmac("sha256", secret).update("fancode-telegram-webhook-v1").digest("hex");
+}
+
+async function ensureTelegramWebhook(secret) {
+  const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  if (!token) return false;
+  const base = "https://api.telegram.org/bot" + token + "/";
+  const targetUrl = "https://fancode-corner.vercel.app/api/telegram/webhook";
+  try {
+    const infoResponse = await fetch(base + "getWebhookInfo", { cache: "no-store", signal: AbortSignal.timeout(7000) });
+    const info = await infoResponse.json();
+    if (info.ok === true && info.result?.url === targetUrl) return true;
+    const setupResponse = await fetch(base + "setWebhook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: targetUrl,
+        secret_token: webhookSecret(secret),
+        allowed_updates: ["message"],
+        drop_pending_updates: false
+      }),
+      signal: AbortSignal.timeout(7000)
+    });
+    const setup = await setupResponse.json();
+    return setupResponse.ok && setup.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   const secret = String(process.env.ACCESS_SECRET || "");
@@ -44,12 +75,13 @@ export default function handler(req, res) {
 
   const date = istDate();
   if (req.method === "GET") {
+    const webhookConfigured = await ensureTelegramWebhook(secret);
     const cookie = String(req.headers.cookie || "").split(";").map(v => v.trim())
       .find(v => v.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) || "";
     const [cookieDate, signature, extra] = cookie.split(".");
     const valid = cookieDate === date && !!signature && extra === undefined &&
       constantTimeEqual(signature, cookieSignature(secret, date));
-    return res.status(200).json({ ok: true, verified: valid, date });
+    return res.status(200).json({ ok: true, verified: valid, date, botReady: webhookConfigured });
   }
 
   if (req.method !== "POST") {
@@ -60,7 +92,7 @@ export default function handler(req, res) {
   const submitted = String(req.body?.code || "").trim().toUpperCase();
   const expected = dailyCode(secret, date);
   if (!/^[A-F0-9]{16}$/.test(submitted) || !constantTimeEqual(submitted, expected)) {
-    return res.status(401).json({ ok: false, code: "INVALID_DAILY_CODE", message: "That access code is incorrect or expired. Check today's post in @modzone01." });
+    return res.status(401).json({ ok: false, code: "INVALID_DAILY_CODE", message: "That access code is incorrect or expired. Join the discussion group and request today's code from @Fancode_DailyAccess_Bot." });
   }
 
   const signature = cookieSignature(secret, date);
