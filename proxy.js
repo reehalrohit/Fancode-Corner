@@ -66,6 +66,14 @@ export default function proxy(request) {
   // The access notice itself must remain reachable after a denied request.
   if (url.pathname === "/blocked" || url.pathname === "/blocked.html") return next();
 
+  // Let the IP reputation endpoint run before the app-only gate responds.
+  // The endpoint performs its own strict VPN/proxy/Tor/datacenter checks.
+  if (url.pathname === "/api/access-check") {
+    const response = next();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
   const expectedUserAgent = process.env.APP_UA_TOKEN;
   const signingSecret = process.env.ACCESS_SECRET;
 
