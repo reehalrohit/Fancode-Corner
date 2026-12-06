@@ -29,31 +29,46 @@
     document.body.appendChild(gate);
   }
 
-  fetch("/api/access-check", {
-    method: "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { "Accept": "application/json" }
-  }).then(async response => {
-    let result = {};
-    try { result = await response.json(); } catch {}
-    if (response.ok && result.allowed === true) {
-      root.classList.add("network-verified");
-      return;
+  const RECHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
+  let checking = false;
+
+  async function runAccessCheck() {
+    if (checking) return;
+    checking = true;
+    try {
+      const response = await fetch("/api/access-check", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      });
+      let result = {};
+      try { result = await response.json(); } catch {}
+
+      if (response.ok && result.allowed === true) {
+        root.classList.add("network-verified");
+        return;
+      }
+
+      const code = String(result.code || "");
+      const isNetworkBlock = /VPN_DETECTED|PROXY_DETECTED|TOR_DETECTED|DATACENTER_DETECTED|EGRESS_SERVICE_DETECTED/.test(code);
+      const title = isNetworkBlock ? "VPN or Proxy Detected" : "Network Verification Failed";
+      const message = result.reason || result.message || "We could not verify this network connection.";
+      const detail = isNetworkBlock
+        ? "Turn off your VPN, proxy or Tor connection, then try again. Ordinary Private DNS settings are not detectable by this website."
+        : "Please check your internet connection and try again. If verification remains unavailable, contact support.";
+      showGate(title, message + " " + detail, "Network access is rechecked every 12 hours while this page remains open.");
+    } catch {
+      showGate(
+        "Network Verification Unavailable",
+        "The network security check could not be reached.",
+        "Check your connection and try again. Ordinary Private DNS settings are not detectable by this website."
+      );
+    } finally {
+      checking = false;
     }
-    const code = String(result.code || "");
-    const isNetworkBlock = /VPN_DETECTED|PROXY_DETECTED|TOR_DETECTED|DATACENTER_DETECTED|EGRESS_SERVICE_DETECTED/.test(code);
-    const title = isNetworkBlock ? "VPN or Proxy Detected" : "Network Verification Failed";
-    const message = result.reason || result.message || "We could not verify this network connection.";
-    const detail = isNetworkBlock
-      ? "Turn off your VPN, proxy or Tor connection, then try again. Ordinary Private DNS settings are not blocked."
-      : "Please check your internet connection and try again. If verification remains unavailable, contact support.";
-    showGate(title, message + " " + detail, "Only VPN, proxy, Tor and flagged network exit services are restricted.");
-  }).catch(() => {
-    showGate(
-      "Network Verification Unavailable",
-      "The network security check could not be reached.",
-      "Check your connection and try again. Ordinary Private DNS settings are not blocked."
-    );
-  });
+  }
+
+  runAccessCheck();
+  window.setInterval(runAccessCheck, RECHECK_INTERVAL_MS);
 })();
