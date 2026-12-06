@@ -1,20 +1,30 @@
 SPORTS CORNER — EVENT FEED DEPLOYMENT
 
-1. Import reehalrohit/Fancode-Corner into Vercel.
-2. Set the project root to the repository root.
-3. No build command, output directory, or environment variables are required.
-4. Deploy the main branch.
+REPOSITORY
+reehalrohit/Fancode-Corner
 
-Checks:
+DEPLOYMENT
+1. Import the repository into Vercel.
+2. Set the project root to the repository root.
+3. No build command, output directory, or environment variables are required by the event aggregation endpoint.
+4. Deploy the configured branch.
+
+CONFIGURED EVENT SOURCES
+
+1. CDN Live TV
+Website: https://cdnlivetv.is/
+API: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
+
+2. StreamFree
+Website: https://streamfree.top/api
+API: https://streamfree.top/api/v1/streams
+
+CHECKS
 - Homepage: /
 - Event data API: /api/streams
-- Official provider handoff: /player.html?provider=fancode
 
-Event feeds connected:
-- https://github.com/drmlive/fancode-live-events/blob/main/fancode.json
-- https://github.com/drmlive/sliv-live-events/blob/main/sonyliv.json
-- https://github.com/sportlive18/nnn-pro/blob/main/sonyliv.json
+PLAYER HANDOFF
+- StreamFree: validated source-provided /embed/{category}/{stream_key} page.
+- CDN Live TV: channel-player page on cdnlivetv.is.
 
-The API normalizes event metadata and deduplicates SonyLIV items by content ID. Signed media URLs and playback tokens are not returned. Match cards open the in-site network player, where visitors can play an authorized HTTPS HLS/MP4 URL they supply, or continue to the official provider. The player does not extract, proxy, or unlock third-party streams.
-
-No secrets or environment variables are required. The event sources are community-maintained and may be delayed or unavailable.
+The API returns event metadata and player-page destinations only. It does not extract, host, modify or proxy underlying broadcasts or bypass provider access controls. Review each source's terms and applicable viewing rights before use.
