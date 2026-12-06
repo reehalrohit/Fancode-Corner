@@ -5,7 +5,9 @@ A mobile-friendly sports discovery website with event listings from two configur
 ## Features
 
 - Responsive directory for CDN Live TV and StreamFree.
-- Search and status filters for live, upcoming and completed event listings.
+- Search, live/upcoming/completed status tabs, and dynamic sport/source filters.
+- Per-source connection health and event counts.
+- Live, upcoming and completed summary counts.
 - Server-side event aggregation at `/api/streams`.
 - Source-provided player-page handoff from event cards.
 - Vercel serverless API; no build command or environment variables required.
