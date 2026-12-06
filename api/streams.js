@@ -6,12 +6,6 @@ const SOURCES = [
     providerUrl: "https://www.fancode.com/"
   },
   {
-    id: "fancode_streams",
-    name: "FanCode Playback",
-    url: "https://raw.githubusercontent.com/sportlive18/Fancode-New-Auto-Update/main/fancode3.json",
-    providerUrl: "https://www.fancode.com/"
-  },
-  {
     id: "sonyliv",
     name: "SonyLIV",
     url: "https://raw.githubusercontent.com/drmlive/sliv-live-events/main/sonyliv.json",
@@ -64,50 +58,6 @@ function normalizeFanCode(item) {
     language: "",
     channel: "",
     poster: safePoster(item.src)
-  };
-}
-
-function safeStreamUrl(value) {
-  try {
-    const url = new URL(value);
-    const allowedHosts = new Set(["in-mc-vod.fancode.com", "in-mc-flive.fancode.com"]);
-    return url.protocol === "https:" && allowedHosts.has(url.hostname) &&
-      url.pathname.endsWith(".m3u8") && !url.username && !url.password ? url.href : "";
-  } catch {
-    return "";
-  }
-}
-
-function normalizeFanCodeStreams(item) {
-  const statusText = cleanText(item.status, "UPCOMING").toUpperCase();
-  const status = statusText.includes("LIVE") ? "LIVE" :
-    statusText.includes("COMPLET") || statusText.includes("ENDED") ? "COMPLETED" : "UPCOMING";
-  const streams = [];
-  const languageMap = item.auto_streams && typeof item.auto_streams === "object" ? item.auto_streams : {};
-  for (const [language, languageData] of Object.entries(languageMap)) {
-    const rawVariants = languageData && languageData.streams &&
-      typeof languageData.streams === "object" ? languageData.streams : {};
-    const variants = Object.entries(rawVariants)
-      .map(([quality, url]) => ({ quality: cleanText(quality), url: safeStreamUrl(url) }))
-      .filter(variant => variant.quality && variant.url);
-    if (variants.length) streams.push({ language: cleanText(language, "Original"), variants });
-  }
-  return {
-    id: "fancode-" + String(item.match_id ?? ""),
-    provider: "FanCode",
-    providerId: "fancode",
-    providerUrl: "https://www.fancode.com/",
-    category: cleanText(item.category, "Other"),
-    title: cleanText(item.title, "Sports event"),
-    tournament: cleanText(item.tournament),
-    team1: cleanText(item.team?.[0]?.name),
-    team2: cleanText(item.team?.[1]?.name),
-    status,
-    startTime: cleanText(item.startTime),
-    language: cleanText(item.language),
-    channel: "",
-    poster: safePoster(item.image),
-    streams
   };
 }
 
@@ -208,8 +158,7 @@ async function loadSource(source) {
     updatedAt = cleanText(payload.last_updated);
   } else {
     if (!payload || !Array.isArray(payload.matches)) throw new Error("Unexpected feed format");
-    const normalizer = source.id === "fancode" ? normalizeFanCode :
-      source.id === "fancode_streams" ? normalizeFanCodeStreams : normalizeSony;
+    const normalizer = source.id === "fancode" ? normalizeFanCode : normalizeSony;
     matches = payload.matches.slice(0, 300).map(normalizer);
     updatedAt = cleanText(payload["last update time"]);
   }
@@ -219,7 +168,7 @@ async function loadSource(source) {
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=30");
 
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -286,6 +235,6 @@ export default async function handler(req, res) {
     upcomingCount: combined.filter(match => match.status === "UPCOMING").length,
     matches: combined,
     sources: sourceStatus,
-    notice: "FanCode and SonyLIV event metadata may be enriched with authorized HLS playback destinations. SonyLIV playback entries are accepted only as direct HTTPS master playlists from the approved CDN; short-lived hdnea signatures are accepted only while valid, and third-party proxy playlists are excluded. Streams may be unavailable; Sports Corner does not host or proxy video."
+    notice: "FanCode listings are event metadata only and always link to the official FanCode service for playback. No third-party FanCode playlist URLs are accepted or exposed. Sports Corner does not host or proxy video or bypass provider authorization."
   });
 }
