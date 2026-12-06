@@ -43,6 +43,14 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 
 .match-empty{grid-column:1/-1;border:1px dashed #354764;border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
 .source-line{font-size:11px;color:var(--muted);margin-top:14px}
+
+.match-toolbar{align-items:stretch}
+.match-select{flex:0 1 175px;min-width:145px;cursor:pointer}
+#source-health{gap:7px;align-items:center;flex-wrap:wrap}
+.source-ok{border-color:#236b55;background:#103126;color:#9ce8c8}
+.source-error{border-color:#8b4250;background:#351923;color:#ffc0c7}
+@media(max-width:520px){.match-select{flex:1 1 100%;min-width:0}}
+
 @media(max-width:850px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.match-grid{grid-template-columns:1fr}.match-body{padding:13px}}
 
@@ -133,9 +141,21 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
     <button class="match-tab" data-status="ALL" aria-pressed="true">All matches</button>
     <button class="match-tab" data-status="LIVE" aria-pressed="false">🔴 Live</button>
     <button class="match-tab" data-status="UPCOMING" aria-pressed="false">Upcoming</button>
+    <button class="match-tab" data-status="COMPLETED" aria-pressed="false">Completed</button>
   </div>
+  <select class="search match-select" id="sport-filter" aria-label="Filter by sport">
+    <option value="">All sports</option>
+  </select>
+  <select class="search match-select" id="source-filter" aria-label="Filter by source">
+    <option value="">All sources</option>
+  </select>
 </div>
-<div class="match-meta"><span id="match-count">Loading match listings…</span><span id="feed-updated"></span></div>
+<div class="match-meta">
+  <span id="match-count">Loading match listings…</span>
+  <span id="match-summary"></span>
+  <span id="feed-updated"></span>
+</div>
+<div class="match-meta" id="source-health" aria-live="polite">Checking both data sources…</div>
 <div class="match-grid" id="match-grid" aria-live="polite"><div class="match-empty">Fetching the latest event listings…</div></div>
 <p class="source-line" id="source-status">Connecting to event data sources…</p>
 </section>
@@ -152,6 +172,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
   const updated = document.getElementById('feed-updated');
   const sourceStatus = document.getElementById('source-status');
   const tabs = [...document.querySelectorAll('.match-tab')];
+  const sportFilter = document.getElementById('sport-filter');
+  const sourceFilter = document.getElementById('source-filter');
+  const summary = document.getElementById('match-summary');
+  const sourceHealth = document.getElementById('source-health');
   let matches = [];
   let activeStatus = 'ALL';
 
@@ -163,13 +187,20 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
     const query = search.value.trim().toLowerCase();
     const visible = matches.filter(match => {
       const statusMatch = activeStatus === 'ALL' || match.status === activeStatus;
+      const sportMatch = !sportFilter.value ||
+        (match.category || '').toLowerCase() === sportFilter.value;
+      const sourceMatch = !sourceFilter.value || match.providerId === sourceFilter.value;
       const searchable = [match.title, match.tournament, match.category, match.provider,
         match.team1, match.team2, match.channel, match.language].join(' ').toLowerCase();
-      return statusMatch && searchable.includes(query);
+      return statusMatch && sportMatch && sourceMatch && searchable.includes(query);
     });
 
-    count.textContent = visible.length + ' matches' +
-      (activeStatus === 'ALL' ? '' : ' · ' + activeStatus.toLowerCase());
+    count.textContent = visible.length + ' matches shown';
+    const liveCount = matches.filter(match => match.status === 'LIVE').length;
+    const upcomingCount = matches.filter(match => match.status === 'UPCOMING').length;
+    const completedCount = matches.filter(match => match.status === 'COMPLETED').length;
+    summary.textContent = liveCount + ' live · ' + upcomingCount +
+      ' upcoming · ' + completedCount + ' completed';
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.status === activeStatus)));
 
     if (!visible.length) {
@@ -224,14 +255,41 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
       }
       matches = Array.isArray(data.matches) ? data.matches : [];
       updated.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-      const connected = (data.sources || []).filter(source => source.status === 'connected');
-      sourceStatus.textContent = connected.map(source =>
-        source.name + (source.count != null ? ' (' + source.count + ')' : '')
-      ).join(' · ') + ' · refreshes automatically every minute';
-      document.getElementById('service-status').textContent = 'Live listings connected';
+      const sources = Array.isArray(data.sources) ? data.sources : [];
+      const connected = sources.filter(source => source.status === 'connected');
+      sourceStatus.textContent = 'Refreshes automatically every minute';
+      sourceHealth.innerHTML = sources.map(source => {
+        const ok = source.status === 'connected';
+        const countText = source.count != null ? ' · ' + source.count + ' events' : '';
+        const errorText = source.error ? ' · ' + source.error : '';
+        return '<span class="match-tag ' + (ok ? 'source-ok' : 'source-error') + '">' +
+          (ok ? '● ' : '● ') + escapeText(source.name) + ': ' +
+          escapeText(source.status) + escapeText(countText) +
+          escapeText(errorText) + '</span>';
+      }).join('');
+      const sports = [...new Set(matches.map(match =>
+        (match.category || 'Other').trim()).filter(Boolean))].sort();
+      const currentSport = sportFilter.value;
+      sportFilter.innerHTML = '<option value="">All sports</option>' + sports.map(sport =>
+        '<option value="' + escapeText(sport.toLowerCase()) + '">' +
+        escapeText(sport) + '</option>'
+      ).join('');
+      sportFilter.value = sports.some(sport =>
+        sport.toLowerCase() === currentSport) ? currentSport : '';
+      const currentSource = sourceFilter.value;
+      sourceFilter.innerHTML = '<option value="">All sources</option>' + sources.map(source =>
+        '<option value="' + escapeText(source.id) + '">' +
+        escapeText(source.name) + '</option>'
+      ).join('');
+      sourceFilter.value = sources.some(source =>
+        source.id === currentSource) ? currentSource : '';
+      document.getElementById('service-status').textContent =
+        connected.length ? connected.length + ' source(s) connected' : 'Sources unavailable';
       render();
     } catch (error) {
       count.textContent = 'Match data unavailable';
+      summary.textContent = '';
+      sourceHealth.textContent = 'The event API could not be reached. Check the authorised app session and retry.';
       grid.innerHTML = '<div class="match-empty">We could not load the event feeds just now. Please try again shortly.<br><br><button class="filter" id="retry-matches" type="button">Retry</button></div>';
       document.getElementById('retry-matches')?.addEventListener('click', loadMatches);
       sourceStatus.textContent = error.message;
@@ -240,6 +298,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
   }
 
   search.addEventListener('input', render);
+  sportFilter.addEventListener('change', render);
+  sourceFilter.addEventListener('change', render);
   tabs.forEach(tab => tab.addEventListener('click', () => {
     activeStatus = tab.dataset.status;
     render();
