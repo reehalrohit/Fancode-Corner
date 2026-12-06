@@ -8,13 +8,11 @@ SPORTS CORNER — EVENT FEED DEPLOYMENT
 Checks:
 - Homepage: /
 - Event data API: /api/streams
-- Official provider handoff: /player.html?provider=fancode
+- Official FanCode provider handoff: https://www.fancode.com/
 
 Event feeds connected:
-- https://github.com/drmlive/fancode-live-events/blob/main/fancode.json
-- https://github.com/drmlive/sliv-live-events/blob/main/sonyliv.json
-- https://github.com/sportlive18/nnn-pro/blob/main/sonyliv.json
+- FanCode: https://raw.githubusercontent.com/kajju027/Fancode-Events-Json/main/fancode.json
+- SonyLIV: https://raw.githubusercontent.com/drmlive/sliv-live-events/main/sonyliv.json
+- SonyLIV: https://raw.githubusercontent.com/sportlive18/nnn-pro/main/sonyliv.json
 
-The API normalizes event metadata and deduplicates SonyLIV items by content ID. Signed media URLs and playback tokens are not returned. Match cards open the in-site network player, where visitors can play an authorized HTTPS HLS/MP4 URL they supply, or continue to the official provider. The player does not extract, proxy, or unlock third-party streams.
-
-No secrets or environment variables are required. The event sources are community-maintained and may be delayed or unavailable.
+FanCode event metadata is read exclusively from the kajju027/Fancode-Events-Json fancode.json feed. No other FanCode event or playlist source is configured. Third-party playlist fields are ignored; FanCode playback is handed off to the official provider. SonyLIV feeds remain separate. Community-maintained event feeds may be delayed or unavailable.
