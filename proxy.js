@@ -124,6 +124,15 @@ export default function proxy(request) {
   const receivedUserAgent = request.headers.get("user-agent") || "";
   if (!constantTimeEqual(receivedUserAgent, expectedUserAgent)) return deny(request);
 
+  if (!validDailyCookie(readCookie(request.headers.get("cookie"), DAILY_COOKIE), signingSecret)) {
+    if (path.startsWith("/api/")) {
+      return new Response(JSON.stringify({ status: "error", code: "DAILY_CODE_REQUIRED", message: "Enter today's Telegram access code." }), {
+        status: 401, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store" }
+      });
+    }
+    return Response.redirect(new URL("/access-code", url), 302);
+  }
+
   const response = next();
   response.headers.append("Set-Cookie", COOKIE_NAME + "=" + issueSession(signingSecret, now) +
     "; Path=/; Max-Age=" + SESSION_TTL_SECONDS + "; HttpOnly; Secure; SameSite=Strict");
