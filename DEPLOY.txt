@@ -3,13 +3,18 @@ SPORTS CORNER — EVENT FEED DEPLOYMENT
 1. Import reehalrohit/Fancode-Corner into Vercel.
 2. Set the project root to the repository root.
 3. No build command, output directory, or environment variables are required.
-4. Deploy the main branch.
+4. Deploy the configured branch.
 
 Checks:
 - Homepage: /
 - Event data API: /api/streams
 
-Source configuration:
-- All previously configured event-feed sources have been removed.
-- The API currently returns an empty event list.
-- Add and verify new event sources before enabling feed ingestion.
+Configured event sources:
+- StreamFree listings: https://streamfree.top/api/v1/streams
+- CDN Live TV sports events: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
+
+Player handoff:
+- StreamFree: source-provided /embed/{category}/{stream_key} page.
+- CDN Live TV: source-provided /api/v1/channels/player/ page.
+
+The API returns event metadata and validated player-page destinations only. It does not extract, host, modify or proxy underlying broadcasts or bypass provider access controls. Review each source's terms and applicable viewing rights before use.
