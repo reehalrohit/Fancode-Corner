@@ -39,17 +39,29 @@ function safePoster(value) {
 
 function normalizeStreamFree(item) {
   const name = cleanText(item.name);
-  const categorySlug = cleanSlug(item.category);
-  const streamKey = cleanSlug(item.stream_key);
-  if (!name || !categorySlug || !streamKey) return null;
+  const categorySlug = cleanText(item.category).toLowerCase();
+  const streamKey = cleanText(item.stream_key);
+  if (!name || !/^[a-z0-9_-]{1,120}$/.test(categorySlug) ||
+      !/^[a-zA-Z0-9_-]{1,120}$/.test(streamKey)) return null;
+
+  let embedUrl;
+  try {
+    embedUrl = new URL(item.embed_url);
+    const expectedPath = "/embed/" + categorySlug + "/" + streamKey;
+    if (embedUrl.protocol !== "https:" ||
+        embedUrl.hostname !== "streamfree.top" ||
+        embedUrl.pathname !== expectedPath ||
+        embedUrl.search || embedUrl.hash) return null;
+  } catch {
+    return null;
+  }
 
   const timestamp = Number(item.match_timestamp);
   return {
-    id: "streamfree-" + streamKey,
+    id: "streamfree-" + streamKey.toLowerCase(),
     provider: "StreamFree",
     providerId: "streamfree",
-    providerUrl: "https://streamfree.top/embed/" +
-      encodeURIComponent(categorySlug) + "/" + encodeURIComponent(streamKey),
+    providerUrl: embedUrl.href,
     category: cleanText(item.category, "Other"),
     title: name,
     tournament: cleanText(item.league),
