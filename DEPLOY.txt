@@ -19,6 +19,14 @@ API: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
 Website: https://streamfree.top/api
 API: https://streamfree.top/api/v1/streams
 
+FRONTEND EVENT DISPLAY
+- Live, upcoming and completed status filters.
+- Dynamic sport and source filters.
+- Each source status is displayed, including unavailable-source errors.
+- CDN Live TV events remain visible when no player channel is attached yet.
+- StreamFree's streams endpoint is treated as currently-live streams only.
+- Automatic refresh every 60 seconds.
+
 CHECKS
 - Homepage: /
 - Event data API: /api/streams
