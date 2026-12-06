@@ -57,6 +57,15 @@ function normalizeStreamFree(item) {
   }
 
   const timestamp = Number(item.match_timestamp);
+  const sourceStatus = cleanText(item.status || item.event_status || item.state).toLowerCase();
+  const status = ["live", "in_progress", "in-progress"].includes(sourceStatus)
+    ? "LIVE"
+    : ["finished", "completed", "ended", "final"].includes(sourceStatus)
+      ? "COMPLETED"
+      : ["upcoming", "scheduled", "not_started", "not-started"].includes(sourceStatus)
+        ? "UPCOMING"
+        : "UPCOMING";
+
   return {
     id: "streamfree-" + streamKey.toLowerCase(),
     provider: "StreamFree",
@@ -67,7 +76,7 @@ function normalizeStreamFree(item) {
     tournament: cleanText(item.league),
     team1: "",
     team2: "",
-    status: "LIVE",
+    status,
     startTime: Number.isFinite(timestamp) && timestamp > 0
       ? new Date(timestamp * 1000).toISOString()
       : "",
