@@ -1,0 +1,68 @@
+import crypto from "node:crypto";
+
+const COOKIE = "__Host-sc_daily";
+
+function istDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(date);
+}
+
+function constantTimeEqual(a, b) {
+  const left = Buffer.from(String(a));
+  const right = Buffer.from(String(b));
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
+}
+
+function dailyCode(secret, date) {
+  return crypto.createHmac("sha256", secret)
+    .update("fancode-daily-access:" + date)
+    .digest("hex").slice(0, 16).toUpperCase();
+}
+
+function cookieSignature(secret, date) {
+  return crypto.createHmac("sha256", secret)
+    .update("daily-session:" + date).digest("base64url");
+}
+
+function secondsUntilIstMidnight() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map(part => [part.type, Number(part.value)]));
+  return Math.max(60, 86400 - (values.hour * 3600 + values.minute * 60 + values.second));
+}
+
+export default function handler(req, res) {
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const secret = String(process.env.ACCESS_SECRET || "");
+  if (secret.length < 32) return res.status(503).json({ ok: false, code: "ACCESS_NOT_CONFIGURED" });
+
+  const date = istDate();
+  if (req.method === "GET") {
+    const cookie = String(req.headers.cookie || "").split(";").map(v => v.trim())
+      .find(v => v.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) || "";
+    const [cookieDate, signature, extra] = cookie.split(".");
+    const valid = cookieDate === date && !!signature && extra === undefined &&
+      constantTimeEqual(signature, cookieSignature(secret, date));
+    return res.status(200).json({ ok: true, verified: valid, date });
+  }
+
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ ok: false, code: "METHOD_NOT_ALLOWED" });
+  }
+
+  const submitted = String(req.body?.code || "").trim().toUpperCase();
+  const expected = dailyCode(secret, date);
+  if (!/^[A-F0-9]{16}$/.test(submitted) || !constantTimeEqual(submitted, expected)) {
+    return res.status(401).json({ ok: false, code: "INVALID_DAILY_CODE", message: "That access code is incorrect or expired. Check today's post in @modzone01." });
+  }
+
+  const signature = cookieSignature(secret, date);
+  res.setHeader("Set-Cookie", COOKIE + "=" + date + "." + signature +
+    "; Max-Age=" + secondsUntilIstMidnight() + "; Path=/; HttpOnly; Secure; SameSite=Strict");
+  return res.status(200).json({ ok: true, verified: true, redirect: "/" });
+}
