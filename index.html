@@ -63,6 +63,12 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 
 @media(max-width:800px){.provider-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}.hero{padding-top:54px}}
 @media(max-width:520px){.wrap{width:min(100% - 26px,1120px)}.nav{height:60px}.navlinks{display:none}.hero h1{letter-spacing:-1.8px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:16px}.metric span{font-size:10px}.provider-grid{gap:9px}.provider{padding:14px;min-height:185px}.provider-results{grid-template-columns:1fr}.section h2{font-size:22px}}
+
+/* HilltopAds MultiTag banner placement */
+.ad-section{padding:0 0 28px}
+.ad-label{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.2px;text-align:center}
+.ad-container{display:flex;justify-content:center;align-items:center;min-height:100px;max-width:100%;overflow:hidden;border:1px solid #263650;border-radius:14px;background:#0d1524}
+.ad-container iframe,.ad-container img{max-width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -87,6 +93,23 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 <h1>Every match.<br><span>One corner.</span></h1>
 <p class="lead">Find sports coverage and continue directly to the official streaming service. Sports Corner is a discovery hub—not a broadcaster or stream host.</p>
 <div class="actions"><a class="btn primary" href="#providers">Explore providers <span aria-hidden="true">→</span></a><a class="btn secondary" href="#live">Open live centre</a></div>
+</section>
+<section class="ad-section" aria-label="Advertisement">
+  <div class="ad-label">ADVERTISEMENT</div>
+  <div class="ad-container">
+    <script>
+    (function(exhh){
+      var d = document,
+          s = d.createElement('script'),
+          l = d.currentScript || d.scripts[d.scripts.length - 1];
+      s.settings = exhh || {};
+      s.src = "//shameful-farm.com/bCXNVnszd.GSl/0/YHWvcY/wesm/9CuTZ/UqlpkgPKT/cb2HOdTvcp5tM_DnUYtgN/zzYm5_N/zMkIwcO/QY";
+      s.async = true;
+      s.referrerPolicy = 'no-referrer-when-downgrade';
+      l.parentNode.insertBefore(s, l);
+    })({})
+    </script>
+  </div>
 </section>
 <section class="metrics" aria-label="Website information">
 <div class="metric"><strong>4 services</strong><span>Official provider destinations</span></div>
