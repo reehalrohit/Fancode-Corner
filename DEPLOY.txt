@@ -19,6 +19,12 @@ API: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
 Website: https://streamfree.top/api
 API: https://streamfree.top/api/v1/streams
 
+FRONTEND FEATURES
+- Live, upcoming and completed status filters.
+- Dynamic sport and source filters based on returned event data.
+- Per-source connection health and event counts.
+- Automatic refresh every 60 seconds.
+
 CHECKS
 - Homepage: /
 - Event data API: /api/streams
