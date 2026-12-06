@@ -33,17 +33,33 @@ export default async function handler(req, res) {
     .update("fancode-daily-access:" + date)
     .digest("hex").slice(0, 16).toUpperCase();
 
-  const message = [
-    "🔐 FANCODE APP — DAILY ACCESS CODE",
-    "",
-    "📅 Date: " + date + " (IST)",
-    "🔑 Code: " + code,
-    "",
-    "This code is valid for today only and expires at 11:59 PM IST.",
-    "Open the Fancode app and enter this code to continue.",
-    "",
-    "Official channel: https://t.me/modzone01"
-  ].join("\n");
+  const groupId = String(process.env.TELEGRAM_GROUP_ID || "").trim();
+  const groupLink = "https://t.me/dguhvjkhj";
+  const botLink = "https://t.me/Fancode_DailyAccess_Bot?start=access";
+  const message = groupId
+    ? [
+        "🔐 FANCODE APP — DAILY ACCESS",
+        "",
+        "📅 Date: " + date + " (IST)",
+        "Today's access code is available privately from the access bot for discussion-group members only.",
+        "",
+        "1. Join the discussion group: " + groupLink,
+        "2. Open the access bot: " + botLink,
+        "3. Send /code to receive today's code privately.",
+        "",
+        "The code expires at 11:59 PM IST.",
+        "Official channel: https://t.me/modzone01"
+      ].join("\n")
+    : [
+        "🔐 FANCODE APP — DAILY ACCESS CODE",
+        "",
+        "📅 Date: " + date + " (IST)",
+        "🔑 Code: " + code,
+        "",
+        "This code is valid for today only and expires at 11:59 PM IST.",
+        "Join the discussion group for bot-based access: " + groupLink,
+        "Official channel: https://t.me/modzone01"
+      ].join("\n");
 
   const response = await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
     method: "POST",
