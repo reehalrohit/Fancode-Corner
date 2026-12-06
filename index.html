@@ -130,20 +130,12 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
 <div class="match-toolbar">
   <input class="search" id="match-search" type="search" placeholder="Search teams, tournaments or sports…" aria-label="Search matches">
   <div class="match-tabs" role="group" aria-label="Match status">
-    <button class="match-tab" data-status="ALL" aria-pressed="true">All</button>
+    <button class="match-tab" data-status="ALL" aria-pressed="true">All matches</button>
     <button class="match-tab" data-status="LIVE" aria-pressed="false">🔴 Live</button>
     <button class="match-tab" data-status="UPCOMING" aria-pressed="false">Upcoming</button>
-    <button class="match-tab" data-status="COMPLETED" aria-pressed="false">Completed</button>
   </div>
-  <select class="search" id="sport-filter" aria-label="Filter by sport" style="flex:0 1 190px;min-width:150px">
-    <option value="">All sports</option>
-  </select>
-  <select class="search" id="source-filter" aria-label="Filter by source" style="flex:0 1 190px;min-width:150px">
-    <option value="">All sources</option>
-  </select>
 </div>
-<div class="match-meta"><span id="match-count">Loading match listings…</span><span id="match-summary"></span><span id="feed-updated"></span></div>
-<div class="match-meta" id="source-health" aria-live="polite"></div>
+<div class="match-meta"><span id="match-count">Loading match listings…</span><span id="feed-updated"></span></div>
 <div class="match-grid" id="match-grid" aria-live="polite"><div class="match-empty">Fetching the latest event listings…</div></div>
 <p class="source-line" id="source-status">Connecting to event data sources…</p>
 </section>
@@ -160,10 +152,6 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
   const updated = document.getElementById('feed-updated');
   const sourceStatus = document.getElementById('source-status');
   const tabs = [...document.querySelectorAll('.match-tab')];
-  const sportFilter = document.getElementById('sport-filter');
-  const sourceFilter = document.getElementById('source-filter');
-  const summary = document.getElementById('match-summary');
-  const sourceHealth = document.getElementById('source-health');
   let matches = [];
   let activeStatus = 'ALL';
 
@@ -175,18 +163,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
     const query = search.value.trim().toLowerCase();
     const visible = matches.filter(match => {
       const statusMatch = activeStatus === 'ALL' || match.status === activeStatus;
-      const sportMatch = !sportFilter.value || (match.category || '').toLowerCase() === sportFilter.value;
-      const sourceMatch = !sourceFilter.value || match.providerId === sourceFilter.value;
       const searchable = [match.title, match.tournament, match.category, match.provider,
         match.team1, match.team2, match.channel, match.language].join(' ').toLowerCase();
-      return statusMatch && sportMatch && sourceMatch && searchable.includes(query);
+      return statusMatch && searchable.includes(query);
     });
 
-    count.textContent = visible.length + ' matches shown';
-    const liveCount = matches.filter(match => match.status === 'LIVE').length;
-    const upcomingCount = matches.filter(match => match.status === 'UPCOMING').length;
-    const completedCount = matches.filter(match => match.status === 'COMPLETED').length;
-    summary.textContent = liveCount + ' live · ' + upcomingCount + ' upcoming · ' + completedCount + ' completed';
+    count.textContent = visible.length + ' matches' +
+      (activeStatus === 'ALL' ? '' : ' · ' + activeStatus.toLowerCase());
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.status === activeStatus)));
 
     if (!visible.length) {
@@ -241,28 +224,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
       }
       matches = Array.isArray(data.matches) ? data.matches : [];
       updated.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-      const sources = Array.isArray(data.sources) ? data.sources : [];
-      const connected = sources.filter(source => source.status === 'connected');
+      const connected = (data.sources || []).filter(source => source.status === 'connected');
       sourceStatus.textContent = connected.map(source =>
         source.name + (source.count != null ? ' (' + source.count + ')' : '')
       ).join(' · ') + ' · refreshes automatically every minute';
-      sourceHealth.innerHTML = sources.map(source =>
-        '<span class="match-tag ' + (source.status === 'connected' ? 'live' : '') + '">' +
-        escapeText(source.name) + ': ' + escapeText(source.status) +
-        (source.count != null ? ' · ' + source.count + ' events' : '') + '</span>'
-      ).join('');
-      const sports = [...new Set(matches.map(match => (match.category || 'Other').trim()).filter(Boolean))].sort();
-      const currentSport = sportFilter.value;
-      sportFilter.innerHTML = '<option value="">All sports</option>' + sports.map(sport =>
-        '<option value="' + escapeText(sport.toLowerCase()) + '">' + escapeText(sport) + '</option>'
-      ).join('');
-      sportFilter.value = sports.some(sport => sport.toLowerCase() === currentSport) ? currentSport : '';
-      const sourceOptions = sources.map(source => ({id:source.id,name:source.name}));
-      const currentSource = sourceFilter.value;
-      sourceFilter.innerHTML = '<option value="">All sources</option>' + sourceOptions.map(source =>
-        '<option value="' + escapeText(source.id) + '">' + escapeText(source.name) + '</option>'
-      ).join('');
-      sourceFilter.value = sourceOptions.some(source => source.id === currentSource) ? currentSource : '';
       document.getElementById('service-status').textContent = 'Live listings connected';
       render();
     } catch (error) {
@@ -275,8 +240,6 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
   }
 
   search.addEventListener('input', render);
-  sportFilter.addEventListener('change', render);
-  sourceFilter.addEventListener('change', render);
   tabs.forEach(tab => tab.addEventListener('click', () => {
     activeStatus = tab.dataset.status;
     render();
