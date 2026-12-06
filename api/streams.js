@@ -2,7 +2,7 @@ const SOURCES = [
   {
     id: "fancode",
     name: "FanCode",
-    url: "https://raw.githubusercontent.com/drmlive/fancode-live-events/main/fancode.json",
+    url: "https://raw.githubusercontent.com/kajju027/Fancode-Events-Json/main/fancode.json",
     providerUrl: "https://www.fancode.com/"
   },
   {
@@ -43,21 +43,23 @@ function normalizeFanCode(item) {
       ? "COMPLETED"
       : "UPCOMING";
 
+  // This feed is used for event discovery only. Any playlist/stream fields
+  // supplied by third parties are deliberately ignored; playback stays with FanCode.
   return {
     id: "fancode-" + String(item.match_id ?? ""),
     provider: "FanCode",
     providerId: "fancode",
     providerUrl: "https://www.fancode.com/",
-    category: cleanText(item.event_category, "Other"),
-    title: cleanText(item.match_name, cleanText(item.title, "Sports event")),
-    tournament: cleanText(item.event_name),
-    team1: cleanText(item.team_1),
-    team2: cleanText(item.team_2),
+    category: cleanText(item.category, "Other"),
+    title: cleanText(item.title, "Sports event"),
+    tournament: cleanText(item.tournament),
+    team1: "",
+    team2: "",
     status,
     startTime: cleanText(item.startTime),
-    language: "",
+    language: cleanText(item.language),
     channel: "",
-    poster: safePoster(item.src)
+    poster: safePoster(item.image)
   };
 }
 
@@ -235,6 +237,6 @@ export default async function handler(req, res) {
     upcomingCount: combined.filter(match => match.status === "UPCOMING").length,
     matches: combined,
     sources: sourceStatus,
-    notice: "FanCode listings are event metadata only and always link to the official FanCode service for playback. No third-party FanCode playlist URLs are accepted or exposed. Sports Corner does not host or proxy video or bypass provider authorization."
+    notice: "FanCode event metadata is sourced from the configured public JSON feed. Third-party playlist and stream fields are ignored; playback opens the official FanCode service. Sports Corner does not host or proxy video or bypass provider authorization."
   });
 }
