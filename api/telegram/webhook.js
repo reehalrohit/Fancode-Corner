@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 
 const GROUP_LINK = "https://t.me/dguhvjkhj";
+const CHANNEL_ID = "@modzone01";
+const CHANNEL_LINK = "https://t.me/modzone01";
 const BOT_LINK = "https://t.me/Fancode_DailyAccess_Bot?start=access";
 
 function istDate(date = new Date()) {
@@ -39,8 +41,8 @@ async function reply(token, chatId, message, replyMarkup) {
   return telegram(token, "sendMessage", body);
 }
 
-async function isGroupMember(token, groupId, userId) {
-  const member = await telegram(token, "getChatMember", { chat_id: groupId, user_id: userId });
+async function isMember(token, chatId, userId) {
+  const member = await telegram(token, "getChatMember", { chat_id: chatId, user_id: userId });
   return member.status === "creator" || member.status === "administrator" ||
     member.status === "member" || (member.status === "restricted" && member.is_member === true);
 }
@@ -108,19 +110,29 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    let member;
+    let groupMember;
+    let channelMember;
     try {
-      member = await isGroupMember(token, groupId, user.id);
+      [groupMember, channelMember] = await Promise.all([
+        isMember(token, groupId, user.id),
+        isMember(token, CHANNEL_ID, user.id)
+      ]);
     } catch {
       await reply(token, chat.id,
-        "I cannot verify group membership yet. Please ask the group owner to keep this bot as an administrator and finish setup.");
+        "Membership verification is temporarily unavailable. Please ask the administrators to keep this bot as an administrator in BOTH the Request Group and @modzone01 channel.");
       return res.status(200).json({ ok: true });
     }
 
-    if (!member) {
+    if (!groupMember || !channelMember) {
+      const missing = [];
+      if (!groupMember) missing.push("Request Group");
+      if (!channelMember) missing.push("@modzone01 channel");
       await reply(token, chat.id,
-        "Access is limited to discussion-group members. Join the group first, then send /code again.",
-        { inline_keyboard: [[{ text: "Join Request Group", url: GROUP_LINK }]] });
+        "⛔ Access code not issued. You must join BOTH the Request Group and @modzone01 channel.\n\nMissing membership: " + missing.join(" and ") + "\n\nAfter joining both, send /code again.",
+        { inline_keyboard: [
+          [{ text: "Join Request Group", url: GROUP_LINK }],
+          [{ text: "Join @modzone01 Channel", url: CHANNEL_LINK }]
+        ] });
       return res.status(200).json({ ok: true });
     }
 
