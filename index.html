@@ -189,31 +189,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
         : '';
       const details = [match.channel, match.language ? 'Audio: ' + match.language : '', match.startTime]
         .filter(Boolean).map(escapeText).join(' · ');
-      const playerUrl = '/player.html?matchId=' + encodeURIComponent(match.id);
-      const nsPackage = 'com.genuine.leone';
-      const nsStore = 'https://play.google.com/store/apps/details?id=' + nsPackage;
-      const groups = Array.isArray(match.streams) ? match.streams : [];
-      const preferredGroup = groups.find(group =>
-        String(group.language || '').toLowerCase() === String(match.language || '').toLowerCase()
-      ) || groups[0];
-      const variants = preferredGroup && Array.isArray(preferredGroup.variants) ? preferredGroup.variants : [];
-      const preferred = variants.find(item => item.quality === '720p') ||
-        variants.find(item => item.quality === '1080p') ||
-        variants.find(item => item.quality === '480p') || variants[0];
-      let watchHref = playerUrl;
-      if (/Android/i.test(navigator.userAgent) && preferred) {
-        try {
-          const stream = new URL(preferred.url);
-          if (stream.protocol === 'https:' &&
-              ['in-mc-vod.fancode.com','in-mc-flive.fancode.com','sonyeventsglobal.akamaized.net'].includes(stream.hostname)) {
-            watchHref = 'intent://' + stream.host + stream.pathname + stream.search +
-              '#Intent;scheme=https;package=' + nsPackage +
-              ';S.browser_fallback_url=' + encodeURIComponent(nsStore) + ';end';
-          }
-        } catch {}
-      }
-      const watchLabel = preferred ? '▶ Watch in NS Player' :
-        live ? '▶ Watch options' : 'View match';
+      // Watch always opens the event's official provider destination.
+      // Do not send visitors to a blank in-site player or an Android intent URL.
+      const watchHref = match.providerUrl || 'https://www.fancode.com/';
+      const watchLabel = '▶ Watch on ' + (match.provider || 'official provider');
       return '<article class="match-card">' + poster +
         '<div class="match-body"><div class="match-tags">' +
         '<span class="match-tag ' + (live ? 'live' : '') + '">' + (live ? '● LIVE' : escapeText(match.status)) + '</span>' +
@@ -222,8 +201,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);f
         '<h3>' + escapeText(match.title) + '</h3>' +
         '<p class="match-tournament">' + escapeText(match.tournament) + '</p>' + teams +
         (details ? '<p class="match-detail">' + details + '</p>' : '') +
-        '<div class="match-actions"><a class="watch-link" href="' + escapeText(watchHref) + '">' + watchLabel + ' ↗</a>' +
-        '<a href="' + escapeText(match.providerUrl) + '" target="_blank" rel="noopener noreferrer">Official provider ↗</a></div></div></article>';
+        '<div class="match-actions"><a class="watch-link" href="' + escapeText(watchHref) + '" target="_blank" rel="noopener noreferrer">' + watchLabel + ' ↗</a>' +
+        '<a href="' + escapeText(watchHref) + '" target="_blank" rel="noopener noreferrer">Provider details ↗</a></div></div></article>';
     }).join('');
   }
 
