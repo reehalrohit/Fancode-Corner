@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18">
+<meta name="theme-color" content="#0c0c0c">
 <meta name="robots" content="noindex,nofollow">
 <title>App Access Required | FANCODE &amp; SONYLIV LIVE EVENTS</title>
 <style>
@@ -29,6 +29,46 @@ h1{margin:0 0 12px;font-size:clamp(27px,7vw,35px);line-height:1.15;letter-spacin
 .help{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .brand{margin:13px 0 0;color:#8192ae;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.download{transition:none}}
+
+/* SPORTLINK design system — presentation-only layer */
+
+:root {
+  color-scheme: dark;
+  --color-background:#0c0c0c; --color-foreground:#f6f0df;
+  --color-muted-foreground:#6b6252; --color-primary:#ffd60a;
+  --color-primary-foreground:#0c0c0c; --color-border:#0c0c0c;
+  --color-accent:#ff3b30; --font-sans:"Space Grotesk",system-ui,sans-serif;
+  --text-base:9px; --text-lg:10px; --text-xl:11px; --text-2xl:12px;
+  --text-3xl:12.5px; --text-4xl:16px; --text-5xl:20px;
+  --space-1:4px; --space-2:5px; --space-3:6px; --space-4:8px;
+  --space-5:9px; --space-6:10px; --space-7:12px; --space-8:14px;
+  --space-9:16px; --space-10:18px; --space-11:20px; --space-12:22px; --space-13:24px;
+  --radius-sm:7px; --radius-md:9px; --radius-lg:10px; --radius-xl:12px; --radius-2xl:18px;
+  --shadow-sm:#0c0c0c 2px 2px 0 0; --shadow-md:#0c0c0c 3px 3px 0 0;
+  --shadow-lg:#0c0c0c 4px 4px 0 0; --shadow-xl:#0c0c0c 6px 6px 0 0;
+}
+body { padding:16px; background:#0c0c0c; color:#f6f0df; font:700 9px/normal var(--font-sans); letter-spacing:1px; }
+.card { width:min(500px,100%); padding:24px; border:2.4px solid #0c0c0c; border-radius:18px; background:#f6f0df; color:#0c0c0c; box-shadow:var(--shadow-xl); }
+.mark { width:66px; height:66px; margin:0 auto 16px; border:2.4px solid #0c0c0c; border-radius:10px; background:#ffd60a; color:#0c0c0c; font-size:20px; box-shadow:var(--shadow-md); }
+.eyebrow { margin-bottom:8px; color:#6b6252; font-size:10px; letter-spacing:1px; }
+h1 { margin:0 0 12px; color:#0c0c0c; font-size:20px; line-height:normal; letter-spacing:0; }
+.lead { color:#6b6252; font-size:10px; line-height:1.5; }
+.notice { gap:12px; margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; box-shadow:var(--shadow-md); text-align:left; }
+.notice-icon { font-size:19px; }
+.steps { margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; text-align:left; }
+.steps h2 { margin:0 0 12px; color:#0c0c0c; font-size:12px; }
+.steps ol { padding-left:16px; color:#6b6252; font-size:10px; line-height:1.5; }
+.steps li+li { margin-top:6px; }
+.download { min-height:56px; margin-top:16px; padding:12px 16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#ffd60a; color:#0c0c0c; font-size:12px; font-weight:700; letter-spacing:1.2px; box-shadow:var(--shadow-lg); transition:transform .15s ease; }
+.download:hover { transform:translate(2px,2px); box-shadow:var(--shadow-sm); }
+.download:focus-visible { outline:2.4px solid #ff3b30; outline-offset:3px; }
+.appname { margin:16px 0 4px; color:#0c0c0c; font-size:12px; }
+.filesize { color:#6b6252; font-size:10px; }
+.help { margin-top:16px; padding-top:16px; border-top:2px solid #0c0c0c; color:#6b6252; font-size:10px; line-height:1.5; }
+.brand { margin-top:12px; color:#6b6252; font-size:9px; letter-spacing:1px; }
+@media(max-width:400px) { .card { padding:16px; } }
+@media(prefers-reduced-motion:reduce) { .download { transition:none; } }
+
 </style>
 </head>
 <body>

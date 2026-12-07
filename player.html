@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18"><meta name="description" content="Sports Corner network player for authorized HLS and MP4 sources.">
+<meta name="theme-color" content="#0c0c0c"><meta name="description" content="Sports Corner network player for authorized HLS and MP4 sources.">
 <title>Network Stream Player | Sports Corner</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--text:#f4f7fb;--muted:#9baac0;--blue:#6ea8ff}
@@ -28,6 +28,55 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
  .stream-controls{display:grid;gap:12px;margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1423}
 .stream-controls[hidden]{display:none}.stream-select{width:100%;min-width:0;padding:12px;border:1px solid #344866;border-radius:10px;background:#0b1423;color:var(--text);font:inherit}
 .stream-controls label{font-size:13px;margin-bottom:6px}
+
+/* SPORTLINK design system — presentation-only layer */
+
+:root {
+  color-scheme: dark;
+  --color-background:#0c0c0c; --color-foreground:#f6f0df;
+  --color-muted-foreground:#6b6252; --color-primary:#ffd60a;
+  --color-primary-foreground:#0c0c0c; --color-border:#0c0c0c;
+  --color-accent:#ff3b30; --font-sans:"Space Grotesk",system-ui,sans-serif;
+  --text-base:9px; --text-lg:10px; --text-xl:11px; --text-2xl:12px;
+  --text-3xl:12.5px; --text-4xl:16px; --text-5xl:20px;
+  --space-1:4px; --space-2:5px; --space-3:6px; --space-4:8px;
+  --space-5:9px; --space-6:10px; --space-7:12px; --space-8:14px;
+  --space-9:16px; --space-10:18px; --space-11:20px; --space-12:22px; --space-13:24px;
+  --radius-sm:7px; --radius-md:9px; --radius-lg:10px; --radius-xl:12px; --radius-2xl:18px;
+  --shadow-sm:#0c0c0c 2px 2px 0 0; --shadow-md:#0c0c0c 3px 3px 0 0;
+  --shadow-lg:#0c0c0c 4px 4px 0 0; --shadow-xl:#0c0c0c 6px 6px 0 0;
+}
+body { background:#0c0c0c; color:#f6f0df; font:700 9px/normal var(--font-sans); letter-spacing:1px; }
+.wrap { width:min(900px,calc(100% - 32px)); }
+header { border-bottom:2.4px solid #0c0c0c; background:#0c0c0c; }
+.nav { gap:12px; } .brand { color:#f6f0df; font-size:12px; letter-spacing:1px; }
+.back { color:#f6f0df; font-size:10px; }
+main { padding:24px 0; }
+h1 { margin:0 0 8px; color:#f6f0df; font-size:20px; line-height:normal; letter-spacing:0; }
+.muted { color:#f6f0df; font-size:10px; }
+.player-shell { overflow:hidden; border:2.4px solid #0c0c0c; border-radius:18px; background:#0c0c0c; box-shadow:var(--shadow-xl); }
+video { background:#0c0c0c; }
+.status { min-height:42px; padding:12px 16px; background:#ffd60a; color:#0c0c0c; font-size:10px; font-weight:700; }
+.panel { margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:10px; background:#f6f0df; color:#0c0c0c; box-shadow:var(--shadow-md); }
+label { margin-bottom:8px; color:#0c0c0c; font-size:11px; font-weight:700; }
+.input-row { gap:12px; }
+input { min-width:0; padding:14px 16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; font:600 14px/normal var(--font-sans); letter-spacing:0; box-shadow:var(--shadow-lg); }
+input::placeholder { color:#6b6252; opacity:1; }
+input:focus { border-color:#0c0c0c; outline:2.4px solid #ffd60a; outline-offset:2px; box-shadow:var(--shadow-lg); }
+button,.action { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:10px 16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#ffd60a; color:#0c0c0c; font:700 12px/normal var(--font-sans); letter-spacing:1.2px; box-shadow:var(--shadow-md); cursor:pointer; }
+.action.secondary { border:2.4px solid #0c0c0c; border-radius:9px; background:#fff; color:#0c0c0c; box-shadow:var(--shadow-sm); }
+.action[aria-disabled=true] { opacity:.55; pointer-events:none; }
+.actions,.event-actions { gap:12px; margin-top:12px; }
+.help { margin:12px 0 0; color:#6b6252; font-size:10px; line-height:1.5; }
+.notice { margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#f6f0df; color:#0c0c0c; font-size:10px; line-height:1.5; box-shadow:var(--shadow-md); }
+.event-actions a { color:#f6f0df; font-size:10px; font-weight:700; text-decoration:underline; text-decoration-color:#ffd60a; text-underline-offset:3px; }
+.stream-controls { gap:12px; margin-bottom:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; }
+.stream-controls[hidden] { display:none; }
+.stream-select { width:100%; min-width:0; padding:12px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; font:600 12px/normal var(--font-sans); }
+.stream-controls label { margin-bottom:8px; color:#0c0c0c; font-size:11px; }
+button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid #ffd60a; outline-offset:3px; }
+@media(max-width:560px) { .input-row { gap:12px; } .input-row button { min-height:46px; } .panel { padding:12px; } .nav { height:58px; } }
+
 </style>
 </head>
 <body>
