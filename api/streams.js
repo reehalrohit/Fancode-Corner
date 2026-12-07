@@ -112,7 +112,7 @@ function normalizeMatch(item) {
   if (!item || typeof item !== "object") return null;
 
   const matchId = clean(item.match_id);
-  if (!/^\\d+$/.test(matchId)) return null;
+  if (!/^\d+$/.test(matchId)) return null;
 
   const sourceStatus = clean(item.status).toUpperCase();
   if (sourceStatus !== "LIVE" && sourceStatus !== "UPCOMING") {
