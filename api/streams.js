@@ -1,7 +1,5 @@
 // api/streams.js — FanCode-only event feed for Vercel serverless functions
-// Source supplied by the project owner:
-// https://github.com/kajju027/Fancode-Events-Json/blob/main/fancode.json
-
+// Reads the exact source selected by the project owner.
 const FEED_URL =
   "https://raw.githubusercontent.com/kajju027/Fancode-Events-Json/main/fancode.json";
 
@@ -13,13 +11,11 @@ function clean(value, fallback = "") {
   if (typeof value !== "string" && typeof value !== "number") {
     return fallback;
   }
-
   return String(value).trim().slice(0, 500) || fallback;
 }
 
 function isAllowedHost(hostname, allowedHosts) {
   const host = String(hostname || "").toLowerCase();
-
   return allowedHosts.some(
     (allowed) => host === allowed || host.endsWith(`.${allowed}`)
   );
@@ -30,7 +26,6 @@ function safeHttpsUrl(value, allowedHosts, requireM3u8 = false) {
 
   try {
     const url = new URL(value.trim());
-
     if (url.protocol !== "https:") return null;
     if (!isAllowedHost(url.hostname, allowedHosts)) return null;
 
@@ -78,30 +73,22 @@ function collectStreamUrls(value, output = []) {
 
 function getAutoStreamUrls(autoStreams) {
   const urls = [];
-  const preferredQualities = [
-    "1080p",
-    "720p",
-    "540p",
-    "480p",
-    "360p",
-    "240p",
-  ];
+  const qualities = ["1080p", "720p", "540p", "480p", "360p", "240p"];
 
   if (!autoStreams || typeof autoStreams !== "object") return urls;
 
   for (const languageData of Object.values(autoStreams)) {
-    const qualityMap = languageData?.streams;
-    if (!qualityMap || typeof qualityMap !== "object") continue;
+    const streams = languageData?.streams;
+    if (!streams || typeof streams !== "object") continue;
 
-    for (const quality of preferredQualities) {
-      const url = safeStreamUrl(qualityMap[quality]);
+    for (const quality of qualities) {
+      const url = safeStreamUrl(streams[quality]);
       if (url && !urls.includes(url)) urls.push(url);
     }
 
-    // Keep valid source-provided qualities not covered by the preferred list.
-    for (const url of Object.values(qualityMap)) {
-      const safeUrl = safeStreamUrl(url);
-      if (safeUrl && !urls.includes(safeUrl)) urls.push(safeUrl);
+    for (const value of Object.values(streams)) {
+      const url = safeStreamUrl(value);
+      if (url && !urls.includes(url)) urls.push(url);
     }
   }
 
@@ -119,40 +106,25 @@ function normalizeMatch(item) {
     return null;
   }
 
-  const sourceStreams = item.streams || {};
-  const primaryUrl = safeStreamUrl(sourceStreams.primary);
-  const fancodeCdnUrl = safeStreamUrl(sourceStreams.fancode_cdn);
-
-  const regionalUrls = [
-    sourceStreams.fancode_bd_cdn,
-    sourceStreams.fancode_np_cdn,
-    sourceStreams.fancode_lk_cdn,
-  ]
-    .map(safeStreamUrl)
-    .filter(Boolean);
-
-  const backupUrls = collectStreamUrls(sourceStreams.backup);
-  const autoStreamUrls = getAutoStreamUrls(item.auto_streams);
+  const streams = item.streams && typeof item.streams === "object"
+    ? item.streams
+    : {};
 
   const streamUrls = [
     ...new Set([
-      primaryUrl,
-      fancodeCdnUrl,
-      ...regionalUrls,
-      ...backupUrls,
-      ...autoStreamUrls,
+      safeStreamUrl(streams.primary),
+      safeStreamUrl(streams.fancode_cdn),
+      safeStreamUrl(streams.fancode_bd_cdn),
+      safeStreamUrl(streams.fancode_np_cdn),
+      safeStreamUrl(streams.fancode_lk_cdn),
+      ...collectStreamUrls(streams.backup),
+      ...getAutoStreamUrls(item.auto_streams),
     ].filter(Boolean)),
   ];
 
-  const playbackUrl = streamUrls[0] || null;
-  const playbackAvailable = streamUrls.length > 0;
-
-  // An event is LIVE only when the source marks it LIVE and provides
-  // at least one valid FanCode HLS URL. No URL is generated or guessed.
-  const status =
-    sourceStatus === "LIVE" && playbackAvailable
-      ? "LIVE"
-      : "UPCOMING";
+  // The feed's status is authoritative. Do not demote a LIVE event merely
+  // because its stream URL is temporarily missing or marked unavailable.
+  const status = sourceStatus;
 
   return {
     id: `fancode-${matchId}`,
@@ -169,8 +141,8 @@ function normalizeMatch(item) {
     startTime: clean(item.startTime),
     language: clean(item.language),
     poster: safeImage(item.image || item.src),
-    providerUrl: playbackUrl,
-    playbackAvailable,
+    providerUrl: streamUrls[0] || null,
+    playbackAvailable: streamUrls.length > 0,
     streamUrls,
   };
 }
@@ -181,10 +153,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  // The browser polls every 30 seconds. Disable intermediary caching so
+  // each poll can observe the latest published source JSON.
   res.setHeader(
     "Cache-Control",
-    "public, s-maxage=15, stale-while-revalidate=30"
+    "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
   );
+  res.setHeader("CDN-Cache-Control", "no-store");
+  res.setHeader("Vercel-CDN-Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -197,7 +173,10 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(FEED_URL, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        "Cache-Control": "no-cache",
+      },
       signal: controller.signal,
       cache: "no-store",
     });
@@ -207,7 +186,6 @@ export default async function handler(req, res) {
     }
 
     const feed = await response.json();
-
     if (!feed || !Array.isArray(feed.matches)) {
       throw new Error("FanCode source response has an unexpected format");
     }
@@ -216,38 +194,41 @@ export default async function handler(req, res) {
       .map(normalizeMatch)
       .filter(Boolean)
       .sort((a, b) => {
-        if (a.status !== b.status) {
-          return a.status === "LIVE" ? -1 : 1;
-        }
-
+        if (a.status !== b.status) return a.status === "LIVE" ? -1 : 1;
         return a.startTime.localeCompare(b.startTime);
       });
 
     const liveCount = matches.filter(
       (match) => match.status === "LIVE"
     ).length;
-
     const upcomingCount = matches.length - liveCount;
 
     return res.status(200).json({
       status: "success",
       provider: "FanCode",
       source: FEED_URL,
-      sourceUpdatedAt: clean(
-        feed.updatedAt || feed["last update time"],
-        ""
-      ) || null,
+      sourceUpdatedAt: clean(feed.updatedAt || feed["last update time"]) || null,
       generatedAt: new Date().toISOString(),
-      pollingHintSeconds: 30,
+      refreshIntervalSeconds: 30,
       totalCount: matches.length,
       count: matches.length,
       liveCount,
       upcomingCount,
+      sourceCounts: {
+        total: Number.isFinite(Number(feed.total_matches))
+          ? Number(feed.total_matches)
+          : matches.length,
+        live: Number.isFinite(Number(feed.live_matches))
+          ? Number(feed.live_matches)
+          : liveCount,
+        upcoming: Number.isFinite(Number(feed.upcoming_matches))
+          ? Number(feed.upcoming_matches)
+          : upcomingCount,
+      },
       matches,
     });
   } catch (error) {
     const timedOut = error && error.name === "AbortError";
-
     console.error("[FanCode API] Source error:", error);
 
     return res.status(502).json({
