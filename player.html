@@ -98,7 +98,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     const parsed = validateUrl(streamUrl);
     const intentTarget = parsed.host + parsed.pathname + parsed.search;
     return 'intent://' + intentTarget +
-      '#Intent;scheme=https;action=android.intent.action.VIEW;package=' + NS_PACKAGE +
+      '#Intent;scheme=https;action=android.intent.action.VIEW;type=video/*;package=' + NS_PACKAGE +
       ';S.title=' + encodeURIComponent(streamTitle) +
       ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
   }
