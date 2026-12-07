@@ -603,18 +603,21 @@
       "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // NS Player resolves HLS links through its video/* intent filter.
-      // Keep the chosen resolution URL intact in the intent data URI.
+      // Use a plain HTTPS VIEW intent pinned to NS Player. Avoid forcing a
+      // MIME type: HLS playlists may not be advertised as video/* by Android.
+      const parsedUrl = new URL(streamUrl);
+      const intentTarget =
+        parsedUrl.host + parsedUrl.pathname + parsedUrl.search;
       const intentUrl =
-        "intent://" + streamUrl.slice("https://".length) +
+        "intent://" + intentTarget +
         "#Intent;scheme=https" +
-        ";type=video/*" +
+        ";action=android.intent.action.VIEW" +
         ";package=" + playerPackage +
         ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
         ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
         ";end";
 
-      window.location.href = intentUrl;
+      window.location.assign(intentUrl);
       return;
     }
 
