@@ -42,12 +42,12 @@ function safeImage(value) {
   return safeHttpsUrl(value, IMAGE_HOSTS);
 }
 
-function qualityFromUrl(url) {
-  if (!url) return "Auto";
+function qualityFromUrl(value) {
+  if (typeof value !== "string") return "Auto";
+
   try {
-    const pathname = new URL(url).pathname;
-    const match = pathname.match(/(?:^|\/)(2160p|1440p|1080p|720p|540p|480p|360p|240p)\.m3u8$/i);
-    return match ? match[1].toLowerCase() : "Auto";
+    const fileName = new URL(value).pathname.split("/").pop().toLowerCase();
+    return QUALITY_ORDER.find((quality) => fileName === quality + ".m3u8") || "Auto";
   } catch {
     return "Auto";
   }
@@ -71,9 +71,7 @@ function buildStreamOptions(item) {
       quality,
       language: language || "",
       source,
-      label: quality === "Auto"
-        ? `Auto${languageLabel}`
-        : `${quality}${languageLabel}`,
+      label: quality === "Auto" ? `Auto${languageLabel}` : `${quality}${languageLabel}`,
       url,
     });
   }
@@ -118,7 +116,6 @@ function buildStreamOptions(item) {
       add(qualityMap[quality], quality, language, "Auto quality");
     }
 
-    // Retain additional source-provided resolutions without inventing URLs.
     for (const [quality, value] of Object.entries(qualityMap)) {
       if (!QUALITY_ORDER.includes(String(quality).toLowerCase())) {
         add(value, qualityFromUrl(value), language, "Auto quality");
@@ -141,7 +138,9 @@ function normalizeMatch(item) {
   if (!item || typeof item !== "object") return null;
 
   const matchId = clean(item.match_id);
-  if (!/^\\d+$/.test(matchId)) return null;
+  if (!matchId || [...matchId].some((character) => character < "0" || character > "9")) {
+    return null;
+  }
 
   const sourceStatus = clean(item.status).toUpperCase();
   if (sourceStatus !== "LIVE" && sourceStatus !== "UPCOMING") return null;
@@ -149,7 +148,6 @@ function normalizeMatch(item) {
   const streamOptions = buildStreamOptions(item);
   const streamUrls = streamOptions.map((option) => option.url);
 
-  // The source's LIVE/UPCOMING field is authoritative.
   return {
     id: `fancode-${matchId}`,
     matchId,
