@@ -1,336 +1,686 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
-<meta name="description" content="Sports Corner — discover sports events from CDN Live TV and StreamFree.">
-<title>Sports Corner — Live Sports Hub</title>
-<style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--panel2:#172238;--line:#263650;--text:#f4f7fb;--muted:#9baac0;--accent:#6ea8ff;--green:#52d6a0}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b3157 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
-header{position:sticky;top:0;z-index:10;background:#080d18eF;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
-.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#3479ed,#7c5cff);font-size:20px;box-shadow:0 8px 28px #3479ed55}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px}.navlinks a:hover{color:var(--text)}.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #52d6a088}
-.hero{padding:72px 0 44px}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #38537b;background:#13213a;border-radius:999px;padding:6px 11px;color:#bcd4ff;font-size:12px;font-weight:700}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-2.8px;max-width:760px;margin:22px 0 16px}.hero h1 span{background:linear-gradient(90deg,#8cc1ff,#a99aff);background-clip:text;color:transparent}.lead{max-width:650px;color:var(--muted);font-size:17px;margin:0 0 26px}.actions{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:12px 17px;border-radius:12px;border:1px solid var(--line);font-weight:750;transition:.18s}.btn.primary{background:linear-gradient(135deg,#3479ed,#6759db);border-color:transparent}.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.btn.secondary{background:#111a2b}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 54px}.metric{background:#111a2bcc;border:1px solid var(--line);border-radius:16px;padding:16px}.metric strong{display:block;font-size:19px}.metric span{color:var(--muted);font-size:12px}
-.section{padding:24px 0 42px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.section h2{font-size:25px;letter-spacing:-.6px;margin:0}.sub{color:var(--muted);font-size:13px;margin:4px 0 0}.provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.provider{min-height:194px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(155deg,#15223a,#0f1727);display:flex;flex-direction:column;align-items:flex-start;transition:.2s}.provider:hover{border-color:#5d8bd0;transform:translateY(-3px)}.provider-mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:900;background:#263b5e;margin-bottom:14px}.provider h3{margin:0;font-size:17px}.provider p{margin:5px 0 16px;color:var(--muted);font-size:12px;flex:1}.provider .open{font-size:12px;color:#a9caff;font-weight:800}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.search{flex:1;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);outline:none}.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6ea8ff22}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#10192a;color:var(--muted);font-size:12px;cursor:pointer}.filter[aria-pressed=true]{background:#203a61;color:#dceaff;border-color:#4776b5}
-.empty{border:1px dashed #354764;border-radius:18px;background:#10192a88;padding:28px;text-align:center}.empty-icon{font-size:28px}.empty h3{margin:8px 0 4px}.empty p{margin:0 auto 16px;color:var(--muted);max-width:540px;font-size:13px}.provider-results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.result{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.result small{display:block;color:var(--muted);margin-top:3px}.result a{color:#a9caff;font-weight:800;font-size:12px;white-space:nowrap}
-.notice{border:1px solid #3b5273;background:#122039;border-radius:15px;padding:16px;color:#c7d6eb;font-size:13px}.notice strong{color:#fff}
-footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="FanCode live sports and upcoming match directory.">
+  <title>Sports Corner | FanCode Live Events</title>
 
-.match-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
-.match-toolbar .search{flex:1;min-width:210px}
-.match-tabs{display:flex;gap:7px;flex-wrap:wrap}
-.match-tab{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#10192a;color:var(--muted);font-size:12px;cursor:pointer}
-.match-tab[aria-pressed=true]{background:#203a61;color:#dceaff;border-color:#4776b5}
-.match-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:var(--muted);font-size:12px}
-.match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.match-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,#15223a,#0f1727);min-width:0}
-.match-poster{width:100%;aspect-ratio:16/9;object-fit:cover;background:#172238;display:block}
-.match-body{padding:14px}
-.match-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
-.match-tag{border:1px solid #354764;border-radius:999px;padding:3px 8px;font-size:10px;color:#b9cbe4}
-.match-tag.live{background:#54222a;border-color:#9b3948;color:#ffc0c7}
-.match-card h3{font-size:15px;line-height:1.35;margin:0 0 7px}
-.match-tournament{font-size:12px;color:var(--muted);min-height:18px;margin:0 0 12px}
-.match-detail{font-size:11px;color:var(--muted);margin:4px 0}
-.match-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
-.match-actions a{font-size:12px;color:#a9caff;font-weight:800}
-.match-actions{flex-wrap:wrap}
-.match-actions a.watch-link{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3479ed,#6759db);color:#fff;padding:9px 11px;border-radius:10px;white-space:normal}
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --panel: #111a2b;
+      --panel2: #172238;
+      --line: #263650;
+      --text: #f4f7fb;
+      --muted: #9baac0;
+      --blue: #6ea8ff;
+      --green: #52d6a0;
+      --red: #ff6677;
+    }
 
-.match-empty{grid-column:1/-1;border:1px dashed #354764;border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
-.source-line{font-size:11px;color:var(--muted);margin-top:14px}
+    * { box-sizing: border-box; }
 
-.match-toolbar{align-items:stretch}
-.match-select{flex:0 1 175px;min-width:145px;cursor:pointer}
-#source-health{gap:7px;align-items:center;flex-wrap:wrap}
-.source-ok{border-color:#236b55;background:#103126;color:#9ce8c8}
-.source-error{border-color:#8b4250;background:#351923;color:#ffc0c7}
-@media(max-width:520px){.match-select{flex:1 1 100%;min-width:0}}
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, sans-serif;
+    }
 
-@media(max-width:850px){.match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.match-grid{grid-template-columns:1fr}.match-body{padding:13px}}
+    a { color: inherit; text-decoration: none; }
 
+    button, input, select { font: inherit; }
 
-/* Telegram community invitation */
-.telegram-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:#020611c9;backdrop-filter:blur(9px)}
-.telegram-overlay.is-open{display:flex}
-.telegram-dialog{position:relative;width:min(420px,100%);padding:30px 24px 24px;border:1px solid #35517a;border-radius:24px;background:radial-gradient(circle at 50% 0%,#254d83 0,transparent 48%),linear-gradient(160deg,#172944,#0c1423);box-shadow:0 24px 90px #0009;text-align:center;animation:telegram-pop .24s ease-out}
-.telegram-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0c;color:#dce8f8;font-size:22px;cursor:pointer}
-.telegram-icon{width:68px;height:68px;margin:4px auto 17px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#36aee8,#1676c5);font-size:34px;box-shadow:0 12px 30px #168bd855}
-.telegram-dialog h2{margin:0 0 9px;font-size:25px;letter-spacing:-.6px}
-.telegram-dialog p{margin:0 auto 21px;max-width:320px;color:#b7c8df;font-size:14px}
-.telegram-join{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;border:0;border-radius:13px;background:linear-gradient(135deg,#2ca8e8,#1876c5);color:white;font-weight:850;cursor:pointer;box-shadow:0 8px 24px #168bd844}
-.telegram-join:hover{filter:brightness(1.1);transform:translateY(-1px)}
-.telegram-later{display:inline-block;margin-top:14px;padding:7px 12px;border:0;background:transparent;color:#9eb0c8;font-size:12px;cursor:pointer}
-@keyframes telegram-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.telegram-dialog{animation:none}}
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: auto;
+    }
 
-@media(max-width:800px){.provider-grid{grid-template-columns:repeat(2,1fr)}.navlinks{gap:12px}.hero{padding-top:54px}}
-@media(max-width:520px){.wrap{width:min(100% - 26px,1120px)}.nav{height:60px}.navlinks{display:none}.hero h1{letter-spacing:-1.8px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:16px}.metric span{font-size:10px}.provider-grid{gap:9px}.provider{padding:14px;min-height:185px}.provider-results{grid-template-columns:1fr}.section h2{font-size:22px}}
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #080d18ed;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
 
-/* HilltopAds MultiTag banner placement */
-.ad-section{padding:0 0 28px}
-.ad-label{margin:0 0 8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.2px;text-align:center}
-.ad-container{display:flex;justify-content:center;align-items:center;min-height:100px;max-width:100%;overflow:hidden;border:1px solid #263650;border-radius:14px;background:#0d1524}
-.ad-container iframe,.ad-container img{max-width:100%;height:auto}
-</style>
-<style>html:not(.network-verified) body{visibility:hidden!important}</style>
-<script src="/network-gate.js" defer></script>
+    .nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+      font-weight: 850;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3479ed, #7c5cff);
+      font-size: 23px;
+    }
+
+    .connection {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .connection::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 8px;
+      background: var(--green);
+    }
+
+    .connection.error::before {
+      background: var(--red);
+    }
+
+    main { padding-bottom: 50px; }
+
+    .hero { padding: 52px 0 24px; }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 11px;
+      border: 1px solid #38537b;
+      border-radius: 30px;
+      background: #13213a;
+      color: #bcd4ff;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(34px, 7vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -1.8px;
+    }
+
+    .lead {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0 34px;
+    }
+
+    .metric {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 25px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section { padding: 20px 0 40px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h2 { margin: 0; font-size: 24px; }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+
+    .search {
+      min-width: 180px;
+      flex: 1;
+      padding: 13px;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--blue);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 10px 14px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab[aria-pressed="true"] {
+      color: #fff;
+      background: #203a61;
+      border-color: #4776b5;
+    }
+
+    .meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .match-card {
+      overflow: hidden;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(155deg, #15223a, #0f1727);
+    }
+
+    .poster {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: var(--panel2);
+    }
+
+    .match-body { padding: 14px; }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border: 1px solid #354764;
+      border-radius: 20px;
+      color: #b9cbe4;
+      font-size: 10px;
+    }
+
+    .tag.live {
+      background: #54222a;
+      border-color: #9b3948;
+      color: #ffc0c7;
+    }
+
+    .match-card h3 {
+      margin: 0 0 7px;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .tournament {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 10px;
+    }
+
+    .detail {
+      margin: 5px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 35px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #354764;
+      border-radius: 18px;
+    }
+
+    .refresh {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .notice {
+      padding: 17px;
+      border: 1px solid #3b5273;
+      border-radius: 15px;
+      background: #122039;
+      color: #c7d6eb;
+      font-size: 13px;
+    }
+
+    footer {
+      padding: 25px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .match-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .wrap { width: calc(100% - 26px); }
+      .nav { min-height: 60px; }
+      .brand { font-size: 16px; }
+      .connection { font-size: 10px; }
+      .hero { padding-top: 38px; }
+      .metrics { gap: 7px; }
+      .metric { padding: 10px; }
+      .metric strong { font-size: 20px; }
+      .metric span { font-size: 10px; }
+      .match-grid { grid-template-columns: 1fr; }
+      .toolbar > * { width: 100%; }
+      .tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .tab { padding: 9px 5px; font-size: 12px; }
+    }
+  </style>
 </head>
+
 <body>
-<header><div class="wrap nav">
-<a class="brand" href="/"><span class="logo">🏏</span><span>SPORTS CORNER</span></a>
-<nav class="navlinks" aria-label="Main navigation"><a href="#providers">Sources</a><a href="#live">Live centre</a><a href="#about">About</a></nav>
-<div class="status"><span class="dot"></span><span id="service-status">Website online</span></div>
-</div></header>
-<div class="telegram-overlay" id="telegram-overlay" aria-hidden="true">
-  <section class="telegram-dialog" role="dialog" aria-modal="true" aria-labelledby="telegram-title" aria-describedby="telegram-description">
-    <button class="telegram-close" id="telegram-close" type="button" aria-label="Close popup">×</button>
-    <div class="telegram-icon" aria-hidden="true">➤</div>
-    <h2 id="telegram-title">Join Our Telegram Channel</h2>
-    <p id="telegram-description">Stay connected with Sports Corner for channel updates, announcements and the latest news.</p>
-    <a class="telegram-join" href="https://t.me/modzone01" target="_blank" rel="noopener noreferrer">✈ Join Telegram Channel</a>
-    <button class="telegram-later" id="telegram-later" type="button">Maybe later</button>
-  </section>
-</div>
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <div class="logo">🏏</div>
+      SPORTS CORNER
+    </div>
+    <span class="connection" id="connection">
+      Connecting to FanCode
+    </span>
+  </div>
+</header>
+
 <main class="wrap">
-<section class="hero">
-<div class="eyebrow">⚡ YOUR SPORTS DESTINATION</div>
-<h1>Every match.<br><span>One corner.</span></h1>
-<p class="lead">Find live sports events and continue to the source-provided player page. Sports Corner is a discovery hub—not a broadcaster or stream host.</p>
-<div class="actions"><a class="btn primary" href="#providers">Explore sources <span aria-hidden="true">→</span></a><a class="btn secondary" href="#live">Open live centre</a></div>
-</section>
-<section class="ad-section" aria-label="Advertisement">
-  <div class="ad-label">ADVERTISEMENT</div>
-  <div class="ad-container">
-    <script>
-    (function(exhh){
-      var d = document,
-          s = d.createElement('script'),
-          l = d.currentScript || d.scripts[d.scripts.length - 1];
-      s.settings = exhh || {};
-      s.src = "//shameful-farm.com/bCXNVnszd.GSl/0/YHWvcY/wesm/9CuTZ/UqlpkgPKT/cb2HOdTvcp5tM_DnUYtgN/zzYm5_N/zMkIwcO/QY";
-      s.async = true;
-      s.referrerPolicy = 'no-referrer-when-downgrade';
-      l.parentNode.insertBefore(s, l);
-    })({})
-    </script>
-  </div>
-</section>
-<section class="metrics" aria-label="Website information">
-<div class="metric"><strong>2 sources</strong><span>Configured sports data sources</span></div>
-<div class="metric"><strong>App-only access</strong><span>Open inside the authorised Android app</span></div>
-<div class="metric"><strong>Direct links</strong><span>Continue on provider websites</span></div>
-</section>
-<section class="section" id="providers">
-<div class="section-head"><div><h2>Configured sources</h2><p class="sub">CDN Live TV and StreamFree event feeds.</p></div></div>
-<div class="provider-grid" id="provider-grid">
-<a class="provider" data-name="cdn live tv sports events" href="https://cdnlivetv.is/" target="_blank" rel="noopener noreferrer"><span class="provider-mark">C</span><h3>CDN Live TV</h3><p>Sports event listings and channel information.</p><span class="open">Visit CDN Live TV ↗</span></a>
-<a class="provider" data-name="streamfree sports streams" href="https://streamfree.top/api" target="_blank" rel="noopener noreferrer"><span class="provider-mark">S</span><h3>StreamFree</h3><p>Sports listings and source-provided player pages.</p><span class="open">Visit StreamFree ↗</span></a>
-</div>
-</section>
-<section class="section" id="live">
-<div class="section-head"><div><h2>Live & upcoming matches</h2><p class="sub">Match listings refreshed from StreamFree and CDN Live TV feeds.</p></div></div>
-<div class="match-toolbar">
-  <input class="search" id="match-search" type="search" placeholder="Search teams, tournaments or sports…" aria-label="Search matches">
-  <div class="match-tabs" role="group" aria-label="Match status">
-    <button class="match-tab" data-status="ALL" aria-pressed="true">All matches</button>
-    <button class="match-tab" data-status="LIVE" aria-pressed="false">🔴 Live</button>
-    <button class="match-tab" data-status="UPCOMING" aria-pressed="false">Upcoming</button>
-    <button class="match-tab" data-status="COMPLETED" aria-pressed="false">Completed</button>
-  </div>
-  <select class="search match-select" id="sport-filter" aria-label="Filter by sport">
-    <option value="">All sports</option>
-  </select>
-  <select class="search match-select" id="source-filter" aria-label="Filter by source">
-    <option value="">All sources</option>
-  </select>
-</div>
-<div class="match-meta">
-  <span id="match-count">Loading match listings…</span>
-  <span id="match-summary"></span>
-  <span id="feed-updated"></span>
-</div>
-<div class="match-meta" id="source-health" aria-live="polite">Checking both data sources…</div>
-<div class="match-grid" id="match-grid" aria-live="polite"><div class="match-empty">Fetching the latest event listings…</div></div>
-<p class="source-line" id="source-status">Connecting to event data sources…</p>
-</section>
-<section class="section" id="about">
-<div class="notice"><strong>About Sports Corner</strong><br>This website displays event metadata from third-party feeds and opens the player pages those services provide. It does not host, extract, proxy, or modify broadcasts, or bypass subscriptions, DRM, geographic restrictions, or provider access controls. Users should review each service's terms and applicable viewing rights.</div>
-</section>
+  <section class="hero">
+    <span class="eyebrow">FANCODE EVENT DIRECTORY</span>
+    <h1>Live & Upcoming Sports</h1>
+    <p class="lead">
+      Discover live matches and upcoming fixtures across
+      sports categories, powered by the FanCode event feed.
+    </p>
+  </section>
+
+  <section class="metrics">
+    <div class="metric">
+      <strong id="total-count">—</strong>
+      <span>Total events</span>
+    </div>
+    <div class="metric">
+      <strong id="live-count">—</strong>
+      <span>Live now</span>
+    </div>
+    <div class="metric">
+      <strong id="upcoming-count">—</strong>
+      <span>Upcoming</span>
+    </div>
+  </section>
+
+  <section class="section" id="events">
+    <div class="section-head">
+      <div>
+        <h2>Match Centre</h2>
+        <p class="sub">Live matches and upcoming fixtures</p>
+      </div>
+      <button class="refresh" id="refresh-button">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <input
+        class="search"
+        id="search"
+        type="search"
+        placeholder="Search teams, tournaments or sports..."
+        aria-label="Search events"
+      >
+
+      <select class="search" id="sport-filter"
+              aria-label="Filter sport">
+        <option value="">All sports</option>
+      </select>
+    </div>
+
+    <div class="tabs" role="group" aria-label="Event status">
+      <button class="tab" data-status="ALL"
+              aria-pressed="true">All</button>
+      <button class="tab" data-status="LIVE"
+              aria-pressed="false">🔴 Live</button>
+      <button class="tab" data-status="UPCOMING"
+              aria-pressed="false">Upcoming</button>
+    </div>
+
+    <div class="meta">
+      <span id="match-count">Loading events...</span>
+      <span id="summary"></span>
+      <span id="updated"></span>
+    </div>
+
+    <div class="match-grid" id="match-grid" aria-live="polite">
+      <div class="empty">Fetching FanCode events...</div>
+    </div>
+
+    <div class="meta">
+      <span id="source-status">Connecting to FanCode...</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="notice">
+      <strong>About Sports Corner</strong><br>
+      This directory displays event metadata supplied by
+      the FanCode event feed. Match playback is not hosted
+      or reproduced by this website. Use official FanCode
+      services and comply with their access and viewing terms.
+    </div>
+  </section>
 </main>
-<footer><div class="wrap foot"><span>© <span id="year"></span> Sports Corner</span><span>Independent discovery website · Not affiliated with listed providers</span><a href="/DISCLAIMER.md">Legal information</a></div></footer>
+
+<footer>
+  <div class="wrap">
+    © <span id="year"></span> Sports Corner · Independent event directory
+  </div>
+</footer>
+
 <script>
 (() => {
-  const grid = document.getElementById('match-grid');
-  const search = document.getElementById('match-search');
-  const count = document.getElementById('match-count');
-  const updated = document.getElementById('feed-updated');
-  const sourceStatus = document.getElementById('source-status');
-  const tabs = [...document.querySelectorAll('.match-tab')];
-  const sportFilter = document.getElementById('sport-filter');
-  const sourceFilter = document.getElementById('source-filter');
-  const summary = document.getElementById('match-summary');
-  const sourceHealth = document.getElementById('source-health');
-  let matches = [];
-  let activeStatus = 'ALL';
+  "use strict";
 
-  const escapeText = value => String(value || '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[char]);
+  const API = "/api/streams";
+
+  const grid = document.getElementById("match-grid");
+  const search = document.getElementById("search");
+  const sportFilter = document.getElementById("sport-filter");
+  const count = document.getElementById("match-count");
+  const summary = document.getElementById("summary");
+  const updated = document.getElementById("updated");
+  const sourceStatus = document.getElementById("source-status");
+  const connection = document.getElementById("connection");
+  const tabs = [...document.querySelectorAll(".tab")];
+
+  let matches = [];
+  let activeStatus = "ALL";
+  let loading = false;
+
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
 
   function render() {
     const query = search.value.trim().toLowerCase();
+    const sport = sportFilter.value;
+
     const visible = matches.filter(match => {
-      const statusMatch = activeStatus === 'ALL' || match.status === activeStatus;
-      const sportMatch = !sportFilter.value ||
-        (match.category || '').toLowerCase() === sportFilter.value;
-      const sourceMatch = !sourceFilter.value || match.providerId === sourceFilter.value;
-      const searchable = [match.title, match.tournament, match.category, match.provider,
-        match.team1, match.team2, match.channel, match.language].join(' ').toLowerCase();
-      return statusMatch && sportMatch && sourceMatch && searchable.includes(query);
+      const statusMatch =
+        activeStatus === "ALL" ||
+        match.status === activeStatus;
+
+      const sportMatch =
+        !sport || match.category.toLowerCase() === sport;
+
+      const searchable = [
+        match.title,
+        match.matchName,
+        match.tournament,
+        match.category,
+        match.team1,
+        match.team2
+      ].join(" ").toLowerCase();
+
+      return statusMatch && sportMatch &&
+        searchable.includes(query);
     });
 
-    count.textContent = visible.length + ' matches shown';
-    const liveCount = matches.filter(match => match.status === 'LIVE').length;
-    const upcomingCount = matches.filter(match => match.status === 'UPCOMING').length;
-    const completedCount = matches.filter(match => match.status === 'COMPLETED').length;
-    summary.textContent = liveCount + ' live · ' + upcomingCount +
-      ' upcoming · ' + completedCount + ' completed';
-    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.status === activeStatus)));
+    count.textContent = visible.length + " events shown";
+
+    const live = matches.filter(
+      match => match.status === "LIVE"
+    ).length;
+
+    const upcoming = matches.filter(
+      match => match.status === "UPCOMING"
+    ).length;
+
+    summary.textContent =
+      live + " live · " + upcoming + " upcoming";
+
+    tabs.forEach(tab => {
+      tab.setAttribute(
+        "aria-pressed",
+        String(tab.dataset.status === activeStatus)
+      );
+    });
 
     if (!visible.length) {
-      grid.innerHTML = '<div class="match-empty">No matches found for this filter. Try another sport or search term.</div>';
+      grid.innerHTML =
+        '<div class="empty">No events found for this filter.</div>';
       return;
     }
 
     grid.innerHTML = visible.map(match => {
-      const live = match.status === 'LIVE';
+      const isLive = match.status === "LIVE";
+
       const poster = match.poster
-        ? '<img class="match-poster" src="' + escapeText(match.poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-        : '<div class="match-poster"></div>';
-      const teams = match.team1 && match.team2
-        ? '<p class="match-detail">' + escapeText(match.team1) + ' vs ' + escapeText(match.team2) + '</p>'
-        : '';
-      const details = [match.channel, match.language ? 'Audio: ' + match.language : '', match.startTime]
-        .filter(Boolean).map(escapeText).join(' · ');
-      // Only use the destination supplied by the configured source.
-      const watchHref = match.providerUrl || '';
-      const watchLabel = '▶ Watch on ' +
-        escapeText(match.provider || 'source');
-      return '<article class="match-card">' + poster +
-        '<div class="match-body"><div class="match-tags">' +
-        '<span class="match-tag ' + (live ? 'live' : '') + '">' + (live ? '● LIVE' : escapeText(match.status)) + '</span>' +
-        '<span class="match-tag">' + escapeText(match.category) + '</span>' +
-        '<span class="match-tag">' + escapeText(match.provider) + '</span></div>' +
-        '<h3>' + escapeText(match.title) + '</h3>' +
-        '<p class="match-tournament">' + escapeText(match.tournament) + '</p>' + teams +
-        (details ? '<p class="match-detail">' + details + '</p>' : '') +
-        '<div class="match-actions">' +
-        (
-          watchHref
-            ? '<a class="watch-link" href="' +
-              escapeText(watchHref) +
-              '" target="_blank" rel="noopener noreferrer">' +
-              watchLabel + ' ↗</a>'
-            : '<span class="match-detail">Player link unavailable</span>'
-        ) +
-        '</div></div></article>';
-    }).join('');
+        ? '<img class="poster" src="' +
+          escapeHTML(match.poster) +
+          '" alt="' + escapeHTML(match.title) +
+          '" loading="lazy">'
+        : '<div class="poster"></div>';
+
+      return `
+        <article class="match-card">
+          ${poster}
+          <div class="match-body">
+            <div class="tags">
+              <span class="tag ${isLive ? "live" : ""}">
+                ${isLive ? "● LIVE NOW" : "UPCOMING"}
+              </span>
+              <span class="tag">
+                ${escapeHTML(match.category)}
+              </span>
+              <span class="tag">FanCode</span>
+            </div>
+
+            <h3>${escapeHTML(match.title)}</h3>
+
+            <p class="tournament">
+              ${escapeHTML(match.tournament)}
+            </p>
+
+            <p class="detail">
+              ${escapeHTML(match.team1)}
+              ${match.team1 && match.team2 ? " vs " : ""}
+              ${escapeHTML(match.team2)}
+            </p>
+
+            <p class="detail">
+              ${escapeHTML(match.startTime)}
+            </p>
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
-  async function loadMatches() {
+  function updateSportsFilter() {
+    const current = sportFilter.value;
+
+    const sports = [
+      ...new Set(matches.map(match => match.category))
+    ].sort();
+
+    sportFilter.innerHTML =
+      '<option value="">All sports</option>' +
+      sports.map(sport =>
+        '<option value="' +
+        escapeHTML(sport.toLowerCase()) +
+        '">' + escapeHTML(sport) + '</option>'
+      ).join("");
+
+    sportFilter.value = sports.some(
+      sport => sport.toLowerCase() === current
+    ) ? current : "";
+  }
+
+  async function loadEvents() {
+    if (loading) return;
+    loading = true;
+
+    const button = document.getElementById("refresh-button");
+    button.disabled = true;
+    button.textContent = "Loading...";
+
     try {
-      const response = await fetch('/api/streams', {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
+      const response = await fetch(API, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store"
       });
+
       const data = await response.json();
-      if (!response.ok || data.status !== 'success') {
-        throw new Error(data.message || 'Event feeds are temporarily unavailable');
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(data.message || "FanCode API unavailable");
       }
-      matches = Array.isArray(data.matches) ? data.matches : [];
-      updated.textContent = 'Updated ' + new Date(data.generatedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-      const sources = Array.isArray(data.sources) ? data.sources : [];
-      const connected = sources.filter(source => source.status === 'connected');
-      sourceStatus.textContent = 'Refreshes automatically every minute';
-      sourceHealth.innerHTML = sources.map(source => {
-        const ok = source.status === 'connected';
-        const countText = source.count != null ? ' · ' + source.count + ' events' : '';
-        const errorText = source.error ? ' · ' + source.error : '';
-        return '<span class="match-tag ' + (ok ? 'source-ok' : 'source-error') + '">' +
-          (ok ? '● ' : '● ') + escapeText(source.name) + ': ' +
-          escapeText(source.status) + escapeText(countText) +
-          escapeText(errorText) + '</span>';
-      }).join('');
-      const sports = [...new Set(matches.map(match =>
-        (match.category || 'Other').trim()).filter(Boolean))].sort();
-      const currentSport = sportFilter.value;
-      sportFilter.innerHTML = '<option value="">All sports</option>' + sports.map(sport =>
-        '<option value="' + escapeText(sport.toLowerCase()) + '">' +
-        escapeText(sport) + '</option>'
-      ).join('');
-      sportFilter.value = sports.some(sport =>
-        sport.toLowerCase() === currentSport) ? currentSport : '';
-      const currentSource = sourceFilter.value;
-      sourceFilter.innerHTML = '<option value="">All sources</option>' + sources.map(source =>
-        '<option value="' + escapeText(source.id) + '">' +
-        escapeText(source.name) + '</option>'
-      ).join('');
-      sourceFilter.value = sources.some(source =>
-        source.id === currentSource) ? currentSource : '';
-      document.getElementById('service-status').textContent =
-        connected.length ? connected.length + ' source(s) connected' : 'Sources unavailable';
+
+      matches = Array.isArray(data.matches)
+        ? data.matches
+        : [];
+
+      document.getElementById("total-count").textContent =
+        data.count ?? matches.length;
+
+      document.getElementById("live-count").textContent =
+        data.liveCount ?? 0;
+
+      document.getElementById("upcoming-count").textContent =
+        data.upcomingCount ?? 0;
+
+      updated.textContent =
+        "Updated " +
+        new Date(data.generatedAt).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+      sourceStatus.textContent =
+        "FanCode feed · " +
+        (data.sourceUpdatedAt || "Latest available data");
+
+      connection.textContent = "FanCode connected";
+      connection.classList.remove("error");
+
+      updateSportsFilter();
       render();
+
     } catch (error) {
-      count.textContent = 'Match data unavailable';
-      summary.textContent = '';
-      sourceHealth.textContent = 'The event API could not be reached. Check the authorised app session and retry.';
-      grid.innerHTML = '<div class="match-empty">We could not load the event feeds just now. Please try again shortly.<br><br><button class="filter" id="retry-matches" type="button">Retry</button></div>';
-      document.getElementById('retry-matches')?.addEventListener('click', loadMatches);
+      connection.textContent = "Feed unavailable";
+      connection.classList.add("error");
+
       sourceStatus.textContent = error.message;
-      document.getElementById('service-status').textContent = 'Directory available';
+      count.textContent = "Unable to load events";
+
+      grid.innerHTML =
+        '<div class="empty">' +
+        '<p>FanCode event data could not be loaded.</p>' +
+        '<button class="refresh" id="retry-button">Try again</button>' +
+        '</div>';
+
+      document.getElementById("retry-button")
+        ?.addEventListener("click", loadEvents);
+
+    } finally {
+      loading = false;
+      button.disabled = false;
+      button.textContent = "↻ Refresh";
     }
   }
 
-  search.addEventListener('input', render);
-  sportFilter.addEventListener('change', render);
-  sourceFilter.addEventListener('change', render);
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    activeStatus = tab.dataset.status;
-    render();
-  }));
-  // Show the Telegram invitation once per browser tab session.
-  const telegramOverlay = document.getElementById('telegram-overlay');
-  const closeTelegramPopup = () => {
-    telegramOverlay.classList.remove('is-open');
-    telegramOverlay.setAttribute('aria-hidden', 'true');
-    try { sessionStorage.setItem('telegramInviteDismissed', '1'); } catch {}
-  };
-  const openTelegramPopup = () => {
-    telegramOverlay.classList.add('is-open');
-    telegramOverlay.setAttribute('aria-hidden', 'false');
-    document.getElementById('telegram-close').focus();
-  };
-  document.getElementById('telegram-close').addEventListener('click', closeTelegramPopup);
-  document.getElementById('telegram-later').addEventListener('click', closeTelegramPopup);
-  telegramOverlay.addEventListener('click', event => {
-    if (event.target === telegramOverlay) closeTelegramPopup();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && telegramOverlay.classList.contains('is-open')) closeTelegramPopup();
-  });
-  let telegramAlreadyDismissed = false;
-  try { telegramAlreadyDismissed = sessionStorage.getItem('telegramInviteDismissed') === '1'; } catch {}
-  if (!telegramAlreadyDismissed) window.setTimeout(openTelegramPopup, 4500);
+  search.addEventListener("input", render);
+  sportFilter.addEventListener("change", render);
 
-  document.getElementById('year').textContent = new Date().getFullYear();
-  loadMatches();
-  window.setInterval(loadMatches, 60000);
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      activeStatus = tab.dataset.status;
+      render();
+    });
+  });
+
+  document.getElementById("refresh-button")
+    .addEventListener("click", loadEvents);
+
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  loadEvents();
+
+  // Poll the feed every 30 seconds.
+  window.setInterval(loadEvents, 30000);
+
 })();
 </script>
 </body>
