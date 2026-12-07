@@ -599,20 +599,22 @@
     }
 
     const playerPackage = "com.genuine.leone";
+    const storeUrl =
+      "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // ACTION_VIEW + the HLS MIME type lets Android resolve the stream
-      // to NS Player while retaining the exact selected quality URL.
+      // NS Player resolves HLS links through its video/* intent filter.
+      // Keep the chosen resolution URL intact in the intent data URI.
       const intentUrl =
         "intent://" + streamUrl.slice("https://".length) +
         "#Intent;scheme=https" +
-        ";action=android.intent.action.VIEW" +
-        ";category=android.intent.category.DEFAULT" +
-        ";type=application/vnd.apple.mpegurl" +
+        ";type=video/*" +
         ";package=" + playerPackage +
+        ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
+        ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
         ";end";
 
-      window.location.assign(intentUrl);
+      window.location.href = intentUrl;
       return;
     }
 
