@@ -566,6 +566,22 @@
     `;
   }
 
+  function isAllowedFanCodeStream(value) {
+    try {
+      const parsed = new URL(value);
+      const hostname = parsed.hostname.toLowerCase();
+      const allowedHost =
+        hostname === "fancode.com" ||
+        hostname.endsWith(".fancode.com");
+
+      return parsed.protocol === "https:" &&
+        allowedHost &&
+        parsed.pathname.toLowerCase().endsWith(".m3u8");
+    } catch {
+      return false;
+    }
+  }
+
   function openInNsPlayer(matchId) {
     const match = matches.find(item => item.id === matchId);
     if (!match || !Array.isArray(match.streamOptions)) return;
@@ -577,18 +593,20 @@
     const selected = match.streamOptions[selectedIndex] || match.streamOptions[0];
     const streamUrl = selected && selected.url;
 
-    if (!streamUrl ||
-        !/^https:\/\/(?:[a-z0-9-]+\\.)*fancode\\.com\\/.+\\.m3u8(?:[?#].*)?$/i.test(streamUrl)) {
+    if (!streamUrl || !isAllowedFanCodeStream(streamUrl)) {
       sourceStatus.textContent = "Selected stream URL is not a valid FanCode HLS link.";
       return;
     }
 
     const playerPackage = "com.genuine.leone";
-    const fallbackUrl = "https://play.google.com/store/apps/details?id=" + playerPackage;
+    const fallbackUrl =
+      "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
+      // Android Intent opens the exact selected quality in Network Stream (Video) Player.
+      const streamTarget = streamUrl.slice("https://".length);
       const intentUrl =
-        "intent://" + streamUrl.replace(/^https?:\\/\\//i, "") +
+        "intent://" + streamTarget +
         "#Intent;scheme=https;type=video/*;package=" + playerPackage +
         ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
         ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) +
@@ -598,6 +616,7 @@
       return;
     }
 
+    // Desktop fallback: open the selected HLS URL directly.
     window.open(streamUrl, "_blank", "noopener,noreferrer");
   }
 
