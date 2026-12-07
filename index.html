@@ -297,6 +297,67 @@
       cursor: pointer;
     }
 
+    .playback-panel {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .playback-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 9px;
+      align-items: end;
+    }
+
+    .quality-field {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .quality-select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 10px;
+      border: 1px solid #354764;
+      border-radius: 10px;
+      background: #0c1525;
+      color: var(--text);
+      outline: none;
+    }
+
+    .quality-select:focus {
+      border-color: var(--blue);
+    }
+
+    .play-button {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #3977bd;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #245ba0, #344d91);
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .play-button:active {
+      transform: translateY(1px);
+    }
+
+    .play-hint {
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     .notice {
       padding: 17px;
       border: 1px solid #3b5273;
@@ -469,6 +530,77 @@
       "'": "&#39;"
     })[char]);
 
+  function playbackControls(match) {
+    const options = Array.isArray(match.streamOptions)
+      ? match.streamOptions
+      : [];
+
+    if (!options.length) {
+      return '<p class="play-hint">Stream link is not available in the FanCode feed yet.</p>';
+    }
+
+    const optionMarkup = options.map((option, index) => {
+      const label = option.label || option.quality || ("Stream " + (index + 1));
+      return '<option value="' + index + '">' +
+        escapeHTML(label) +
+        '</option>';
+    }).join("");
+
+    return `
+      <div class="playback-panel">
+        <div class="playback-row">
+          <label class="quality-field">
+            <span>Stream quality</span>
+            <select class="quality-select"
+                    data-quality-match="${escapeHTML(match.id)}"
+                    aria-label="Choose stream quality for ${escapeHTML(match.title)}">
+              ${optionMarkup}
+            </select>
+          </label>
+          <button class="play-button" type="button"
+                  data-play-match="${escapeHTML(match.id)}">
+            ▶ Open in NS Player
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function openInNsPlayer(matchId) {
+    const match = matches.find(item => item.id === matchId);
+    if (!match || !Array.isArray(match.streamOptions)) return;
+
+    const selector = grid.querySelector(
+      '[data-quality-match="' + matchId + '"]'
+    );
+    const selectedIndex = selector ? Number(selector.value) : 0;
+    const selected = match.streamOptions[selectedIndex] || match.streamOptions[0];
+    const streamUrl = selected && selected.url;
+
+    if (!streamUrl ||
+        !/^https:\/\/(?:[a-z0-9-]+\\.)*fancode\\.com\\/.+\\.m3u8(?:[?#].*)?$/i.test(streamUrl)) {
+      sourceStatus.textContent = "Selected stream URL is not a valid FanCode HLS link.";
+      return;
+    }
+
+    const playerPackage = "com.genuine.leone";
+    const fallbackUrl = "https://play.google.com/store/apps/details?id=" + playerPackage;
+
+    if (/Android/i.test(navigator.userAgent)) {
+      const intentUrl =
+        "intent://" + streamUrl.replace(/^https?:\\/\\//i, "") +
+        "#Intent;scheme=https;type=video/*;package=" + playerPackage +
+        ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
+        ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) +
+        ";end";
+
+      window.location.href = intentUrl;
+      return;
+    }
+
+    window.open(streamUrl, "_blank", "noopener,noreferrer");
+  }
+
   function render() {
     const query = search.value.trim().toLowerCase();
     const sport = sportFilter.value;
@@ -559,6 +691,8 @@
             <p class="detail">
               ${escapeHTML(match.startTime)}
             </p>
+
+            ${playbackControls(match)}
           </div>
         </article>
       `;
@@ -658,6 +792,12 @@
       button.textContent = "↻ Refresh";
     }
   }
+
+  grid.addEventListener("click", event => {
+    const button = event.target.closest("[data-play-match]");
+    if (!button) return;
+    openInNsPlayer(button.dataset.playMatch);
+  });
 
   search.addEventListener("input", render);
   sportFilter.addEventListener("change", render);
