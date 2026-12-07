@@ -228,7 +228,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     try {
       const parsed = validateUrl(input.value.trim());
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
+      nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
     } catch {
       external.href = '#'; external.setAttribute('aria-disabled','true');
       nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
