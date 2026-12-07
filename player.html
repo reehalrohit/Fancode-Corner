@@ -94,10 +94,12 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     return parsed;
   }
 
-  function makeNsIntent(streamUrl) {
+  function makeNsIntent(streamUrl, streamTitle = 'Sports Corner') {
     const parsed = validateUrl(streamUrl);
-    return 'intent://' + parsed.host + parsed.pathname + parsed.search +
-      '#Intent;scheme=https;package=' + NS_PACKAGE +
+    const intentTarget = parsed.host + parsed.pathname + parsed.search;
+    return 'intent://' + intentTarget +
+      '#Intent;scheme=https;action=android.intent.action.VIEW;package=' + NS_PACKAGE +
+      ';S.title=' + encodeURIComponent(streamTitle) +
       ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
   }
 
@@ -114,7 +116,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     try {
       const parsed = validateUrl(selected.url);
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
+      nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
       setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Choose NS Player or Play here.');
     } catch (error) {
       external.href = '#'; external.setAttribute('aria-disabled','true');
@@ -189,7 +191,7 @@ button,.action{display:inline-flex;align-items:center;justify-content:center;gap
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
     external.href = parsed.href; external.removeAttribute('aria-disabled');
-    nsLink.href = makeNsIntent(parsed.href); nsLink.removeAttribute('aria-disabled');
+    nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
     const isHls = /\.m3u8$/i.test(parsed.pathname);
     if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = parsed.href;
