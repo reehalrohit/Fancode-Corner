@@ -599,24 +599,23 @@
     }
 
     const playerPackage = "com.genuine.leone";
-    const fallbackUrl =
-      "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // Android Intent opens the exact selected quality in Network Stream (Video) Player.
-      const streamTarget = streamUrl.slice("https://".length);
+      // ACTION_VIEW + the HLS MIME type lets Android resolve the stream
+      // to NS Player while retaining the exact selected quality URL.
       const intentUrl =
-        "intent://" + streamTarget +
-        "#Intent;scheme=https;type=video/*;package=" + playerPackage +
-        ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
-        ";S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) +
+        "intent://" + streamUrl.slice("https://".length) +
+        "#Intent;scheme=https" +
+        ";action=android.intent.action.VIEW" +
+        ";category=android.intent.category.DEFAULT" +
+        ";type=application/vnd.apple.mpegurl" +
+        ";package=" + playerPackage +
         ";end";
 
-      window.location.href = intentUrl;
+      window.location.assign(intentUrl);
       return;
     }
 
-    // Desktop fallback: open the selected HLS URL directly.
     window.open(streamUrl, "_blank", "noopener,noreferrer");
   }
 
