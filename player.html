@@ -77,6 +77,8 @@ button,.action { display:inline-flex; align-items:center; justify-content:center
 button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid #ffd60a; outline-offset:3px; }
 @media(max-width:560px) { .input-row { gap:12px; } .input-row button { min-height:46px; } .panel { padding:12px; } .nav { height:58px; } }
 
+
+button:disabled { opacity:.5; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -107,6 +109,7 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
     </div>
     <div class="actions">
       <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open external player ↗</a>
+      <button class="action secondary" id="copy-stream-button" type="button" disabled>Copy stream link</button>
       <button class="action secondary" id="stop-button" type="button">Stop playback</button>
     </div>
     <p class="help">Supported: HTTPS HLS (.m3u8) and direct MP4 URLs. HLS.js playback requires the source host to permit browser access (CORS). Other formats can be opened in a compatible external player.</p>
@@ -126,6 +129,7 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
   const status = document.getElementById('player-status');
   const external = document.getElementById('external-player');
   const nsLink = document.getElementById('ns-player-link');
+  const copyButton = document.getElementById('copy-stream-button');
   const streamControls = document.getElementById('stream-controls');
   const languageSelect = document.getElementById('stream-language');
   const qualitySelect = document.getElementById('stream-quality');
@@ -143,13 +147,47 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
     return parsed;
   }
 
-  function makeNsIntent(streamUrl, streamTitle = 'Sports Corner') {
-    const parsed = validateUrl(streamUrl);
-    const intentTarget = parsed.host + parsed.pathname + parsed.search;
-    return 'intent://' + intentTarget +
-      '#Intent;scheme=https;action=android.intent.action.VIEW;package=' + NS_PACKAGE +
-      ';S.title=' + encodeURIComponent(streamTitle) +
-      ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
+  function makeNsLaunchIntent() {
+    return 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
+      NS_PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
+  }
+
+  function nsPlayerHref() {
+    return /Android/i.test(navigator.userAgent) ? makeNsLaunchIntent() : NS_STORE;
+  }
+
+  async function copyStreamUrl() {
+    let parsed;
+    try {
+      parsed = validateUrl(input.value.trim());
+    } catch (error) {
+      setStatus(error.message);
+      return;
+    }
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(parsed.href);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      input.focus();
+      input.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+    }
+
+    setStatus(copied
+      ? 'Stream link copied. Open NS Player → Media Stream URL → paste the link → Play.'
+      : 'Copy failed. Select the stream URL above and copy it manually.');
   }
 
   function selectedVariant() {
@@ -165,27 +203,49 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
     try {
       const parsed = validateUrl(selected.url);
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
-      setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Choose NS Player or Play here.');
+      nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+      copyButton.disabled = false;
+      setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Copy the link, then paste it into NS Player.');
     } catch (error) {
       external.href = '#'; external.setAttribute('aria-disabled','true');
       nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
+      copyButton.disabled = true;
       setStatus(error.message);
     }
   }
 
   function populateStreams(match) {
-    hlsStreams = Array.isArray(match.streams) ? match.streams : [];
+    const streamOptions = Array.isArray(match.streamOptions) ? match.streamOptions : [];
+    const grouped = new Map();
+
+    streamOptions.forEach(option => {
+      if (!option || typeof option.url !== 'string' || !option.url) return;
+      const language = String(option.language || 'Original');
+      if (!grouped.has(language)) grouped.set(language, {language, variants: []});
+      grouped.get(language).variants.push({
+        quality: String(option.quality || option.label || 'Auto'),
+        url: option.url
+      });
+    });
+
+    hlsStreams = [...grouped.values()];
+    if (!hlsStreams.length && Array.isArray(match.streams)) {
+      hlsStreams = match.streams;
+    }
+
     if (!hlsStreams.length) {
       streamControls.hidden = true;
+      copyButton.disabled = true;
       meta.textContent += '. No playable stream is currently published for this event.';
       return;
     }
+
     streamControls.hidden = false;
     languageSelect.innerHTML = hlsStreams.map(group => {
       const language = String(group.language || 'Original').replace(/[&<>"']/g, '');
       return '<option value="' + language + '">' + language + '</option>';
     }).join('');
+
     const preferred = hlsStreams.find(group =>
       String(group.language).toLowerCase() === String(match.language || '').toLowerCase()
     ) || hlsStreams[0];
@@ -195,13 +255,14 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
       const group = hlsStreams.find(item => item.language === languageSelect.value) || hlsStreams[0];
       const qualities = group ? group.variants : [];
       qualitySelect.innerHTML = qualities.map(item => {
-        const quality = String(item.quality).replace(/[^a-zA-Z0-9]/g, '');
+        const quality = String(item.quality || 'Auto').replace(/[^a-zA-Z0-9]/g, '');
         return '<option value="' + quality + '">' + quality + '</option>';
       }).join('');
       qualitySelect.value = qualities.some(item => item.quality === '720p') ? '720p' :
         qualities.some(item => item.quality === '1080p') ? '1080p' : (qualities[0]?.quality || '');
       syncSelectedStream();
     }
+
     languageSelect.addEventListener('change', fillQualities);
     qualitySelect.addEventListener('change', syncSelectedStream);
     fillQualities();
@@ -240,7 +301,8 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
     external.href = parsed.href; external.removeAttribute('aria-disabled');
-    nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
+    nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+    copyButton.disabled = false;
     const isHls = /\.m3u8$/i.test(parsed.pathname);
     if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = parsed.href;
@@ -266,6 +328,7 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
   }
 
   document.getElementById('play-button').addEventListener('click',playStream);
+  copyButton.addEventListener('click',copyStreamUrl);
   document.getElementById('stop-button').addEventListener('click',stopPlayback);
   nsLink.addEventListener('click',event => {
     if (nsLink.getAttribute('aria-disabled') === 'true') event.preventDefault();
@@ -277,10 +340,12 @@ button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid
     try {
       const parsed = validateUrl(input.value.trim());
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = makeNsIntent(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
+      nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+      copyButton.disabled = false;
     } catch {
       external.href = '#'; external.setAttribute('aria-disabled','true');
       nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
+      copyButton.disabled = true;
     }
   });
   input.addEventListener('keydown',event => { if (event.key === 'Enter') playStream(); });
