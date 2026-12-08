@@ -514,7 +514,7 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
   <section class="section" aria-label="NS Player instructions">
     <div class="notice">
       <strong>Watch with NS Player</strong><br>
-      Choose a stream quality and tap <strong>Copy stream link</strong>. Then open NS Player, select <strong>Media Stream URL</strong>, paste the copied link, and tap Play.
+      Choose a stream quality and tap <strong>Open NS Player</strong> to try direct playback. If it does not open or load, tap <strong>Copy stream link</strong>, open NS Player, select <strong>Media Stream URL</strong>, paste the copied link, and tap Play.
     </div>
   </section>
 
@@ -668,7 +668,7 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
           </button>
         </div>
         <p class="play-hint" data-playback-hint="${escapeHTML(match.id)}">
-          Copy the selected link, open NS Player, choose “Media Stream URL”, paste the link, then tap Play.
+          Try Open NS Player first. If direct playback fails, copy the selected link, open NS Player, choose “Media Stream URL”, paste the link, then tap Play.
         </p>
       </div>
     `;
@@ -774,22 +774,29 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // Launch the app only. Copy the stream URL separately, then paste it
-      // into NS Player's Media Stream URL screen.
-      const launchUrl =
-        "intent://#Intent" +
-        ";action=android.intent.action.MAIN" +
-        ";category=android.intent.category.LAUNCHER" +
+      // Try Android's browser-resolvable VIEW intent for the selected HLS URL.
+      // The Copy stream link action remains available as a manual fallback.
+      const parsedUrl = new URL(selected.url);
+      const intentUrl =
+        "intent://" + parsedUrl.host + parsedUrl.pathname + parsedUrl.search +
+        "#Intent;scheme=https;type=video/*" +
+        ";action=android.intent.action.VIEW" +
         ";package=" + playerPackage +
+        ";S.title=" + encodeURIComponent(matchTitle(matchId)) +
         ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
         ";end";
 
-      window.location.assign(launchUrl);
+      window.location.assign(intentUrl);
       return;
     }
 
     window.open(storeUrl, "_blank", "noopener,noreferrer");
     sourceStatus.textContent = "Copy the selected stream link and paste it into NS Player on your Android device.";
+  }
+
+  function matchTitle(matchId) {
+    const match = matches.find(item => item.id === matchId);
+    return match && match.title ? match.title : "FanCode Live";
   }
 
   function render() {

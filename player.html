@@ -147,13 +147,19 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     return parsed;
   }
 
-  function makeNsLaunchIntent() {
-    return 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' +
-      NS_PACKAGE + ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
+  function makeNsIntent(streamUrl, streamTitle = 'Sports Corner') {
+    const parsed = validateUrl(streamUrl);
+    const intentTarget = parsed.host + parsed.pathname + parsed.search;
+    return 'intent://' + intentTarget +
+      '#Intent;scheme=https;type=video/*;action=android.intent.action.VIEW;package=' + NS_PACKAGE +
+      ';S.title=' + encodeURIComponent(streamTitle) +
+      ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
   }
 
-  function nsPlayerHref() {
-    return /Android/i.test(navigator.userAgent) ? makeNsLaunchIntent() : NS_STORE;
+  function nsPlayerHref(streamUrl, streamTitle) {
+    return /Android/i.test(navigator.userAgent)
+      ? makeNsIntent(streamUrl, streamTitle)
+      : NS_STORE;
   }
 
   async function copyStreamUrl() {
@@ -203,7 +209,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     try {
       const parsed = validateUrl(selected.url);
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+      nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
       copyButton.disabled = false;
       setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Copy the link, then paste it into NS Player.');
     } catch (error) {
@@ -301,7 +307,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute('src'); video.load();
     external.href = parsed.href; external.removeAttribute('aria-disabled');
-    nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+    nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
     copyButton.disabled = false;
     const isHls = /\.m3u8$/i.test(parsed.pathname);
     if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -340,7 +346,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     try {
       const parsed = validateUrl(input.value.trim());
       external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = nsPlayerHref(); nsLink.removeAttribute('aria-disabled');
+      nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
       copyButton.disabled = false;
     } catch {
       external.href = '#'; external.setAttribute('aria-disabled','true');
