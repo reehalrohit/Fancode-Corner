@@ -111,27 +111,19 @@ export default async function handler(req, res) {
     }
 
     let groupMember;
-    let channelMember;
     try {
-      [groupMember, channelMember] = await Promise.all([
-        isMember(token, groupId, user.id),
-        isMember(token, CHANNEL_ID, user.id)
-      ]);
+      groupMember = await isMember(token, groupId, user.id);
     } catch {
       await reply(token, chat.id,
-        "Membership verification is temporarily unavailable. Please ask the administrators to keep this bot as an administrator in BOTH the Request Group and @modzone01 channel.");
+        "Membership verification is temporarily unavailable. Please try /code again shortly. If the issue continues, contact the administrators and ask them to keep this bot as an administrator in the Request Group.");
       return res.status(200).json({ ok: true });
     }
 
-    if (!groupMember || !channelMember) {
-      const missing = [];
-      if (!groupMember) missing.push("Request Group");
-      if (!channelMember) missing.push("@modzone01 channel");
+    if (!groupMember) {
       await reply(token, chat.id,
-        "⛔ Access code not issued. You must join BOTH the Request Group and @modzone01 channel.\n\nMissing membership: " + missing.join(" and ") + "\n\nAfter joining both, send /code again.",
+        "⛔ Access code not issued. You must first join the Request Group.\n\nAfter joining, send /code again.",
         { inline_keyboard: [
-          [{ text: "Join Request Group", url: GROUP_LINK }],
-          [{ text: "Join @modzone01 Channel", url: CHANNEL_LINK }]
+          [{ text: "Join Request Group", url: GROUP_LINK }]
         ] });
       return res.status(200).json({ ok: true });
     }
