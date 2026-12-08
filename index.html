@@ -479,6 +479,12 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
   .toolbar>* { width:100%; } .tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .tab { padding:12px 6px; font-size:10px; }
 }
+
+.playback-row { grid-template-columns:minmax(0,1fr); }
+.playback-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.play-button.copy-button { background:#fff; color:#0c0c0c; }
+.playback-panel .play-hint { line-height:1.5; }
+@media(max-width:480px) { .playback-actions { grid-template-columns:1fr; } }
 </style>
 </head>
 
@@ -503,6 +509,13 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       Discover live matches and upcoming fixtures across
       sports categories, powered by the FanCode event feed.
     </p>
+  </section>
+
+  <section class="section" aria-label="NS Player instructions">
+    <div class="notice">
+      <strong>Watch with NS Player</strong><br>
+      Choose a stream quality and tap <strong>Open NS Player</strong> to try direct playback. If it does not open or load, tap <strong>Copy stream link</strong>, open NS Player, select <strong>Media Stream URL</strong>, paste the copied link, and tap Play.
+    </div>
   </section>
 
   <section class="metrics">
@@ -643,11 +656,20 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
               ${optionMarkup}
             </select>
           </label>
+        </div>
+        <div class="playback-actions">
           <button class="play-button" type="button"
-                  data-play-match="${escapeHTML(match.id)}">
-            ▶ Open in NS Player
+                  data-open-match="${escapeHTML(match.id)}">
+            ▶ Open NS Player
+          </button>
+          <button class="play-button copy-button" type="button"
+                  data-copy-match="${escapeHTML(match.id)}">
+            ⧉ Copy stream link
           </button>
         </div>
+        <p class="play-hint" data-playback-hint="${escapeHTML(match.id)}">
+          Try Open NS Player first. If direct playback fails, copy the selected link, open NS Player, choose “Media Stream URL”, paste the link, then tap Play.
+        </p>
       </div>
     `;
   }
@@ -668,18 +690,81 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     }
   }
 
-  function openInNsPlayer(matchId) {
+  function getSelectedStream(matchId) {
     const match = matches.find(item => item.id === matchId);
-    if (!match || !Array.isArray(match.streamOptions)) return;
+    if (!match || !Array.isArray(match.streamOptions)) return null;
 
     const selector = grid.querySelector(
       '[data-quality-match="' + matchId + '"]'
     );
     const selectedIndex = selector ? Number(selector.value) : 0;
     const selected = match.streamOptions[selectedIndex] || match.streamOptions[0];
-    const streamUrl = selected && selected.url;
 
-    if (!streamUrl || !isAllowedFanCodeStream(streamUrl)) {
+    return selected && isAllowedFanCodeStream(selected.url)
+      ? selected
+      : null;
+  }
+
+  async function copyStreamLink(matchId, button) {
+    const selected = getSelectedStream(matchId);
+    const hint = grid.querySelector(
+      '[data-playback-hint="' + matchId + '"]'
+    );
+
+    if (!selected) {
+      if (hint) hint.textContent = "The selected stream link is unavailable or invalid.";
+      return;
+    }
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(selected.url);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const temporaryInput = document.createElement("textarea");
+      temporaryInput.value = selected.url;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.left = "-9999px";
+      temporaryInput.style.opacity = "0";
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      temporaryInput.remove();
+    }
+
+    if (copied) {
+      if (button) {
+        button.textContent = "✓ Link copied";
+        window.setTimeout(() => {
+          if (button.isConnected) button.textContent = "⧉ Copy stream link";
+        }, 2200);
+      }
+      if (hint) {
+        hint.textContent = "Link copied! Now open NS Player → Media Stream URL → paste the link → Play.";
+      }
+      sourceStatus.textContent = "Stream link copied. Paste it into NS Player's Media Stream URL field.";
+    } else {
+      if (hint) {
+        hint.textContent = "Copy was blocked by the browser. Try again or select the stream URL manually in NS Player.";
+      }
+      sourceStatus.textContent = "Unable to copy the stream link automatically.";
+    }
+  }
+
+  function openInNsPlayer(matchId) {
+    const selected = getSelectedStream(matchId);
+    if (!selected) {
       sourceStatus.textContent = "Selected stream URL is not a valid FanCode HLS link.";
       return;
     }
@@ -689,17 +774,15 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // Use a plain HTTPS VIEW intent pinned to NS Player. Avoid forcing a
-      // MIME type: HLS playlists may not be advertised as video/* by Android.
-      const parsedUrl = new URL(streamUrl);
-      const intentTarget =
-        parsedUrl.host + parsedUrl.pathname + parsedUrl.search;
+      // Try Android's browser-resolvable VIEW intent for the selected HLS URL.
+      // The Copy stream link action remains available as a manual fallback.
+      const parsedUrl = new URL(selected.url);
       const intentUrl =
-        "intent://" + intentTarget +
-        "#Intent;scheme=https" +
+        "intent://" + parsedUrl.host + parsedUrl.pathname + parsedUrl.search +
+        "#Intent;scheme=https;type=video/*" +
         ";action=android.intent.action.VIEW" +
         ";package=" + playerPackage +
-        ";S.title=" + encodeURIComponent(match.title || "FanCode Live") +
+        ";S.title=" + encodeURIComponent(matchTitle(matchId)) +
         ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
         ";end";
 
@@ -707,7 +790,13 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       return;
     }
 
-    window.open(streamUrl, "_blank", "noopener,noreferrer");
+    window.open(storeUrl, "_blank", "noopener,noreferrer");
+    sourceStatus.textContent = "Copy the selected stream link and paste it into NS Player on your Android device.";
+  }
+
+  function matchTitle(matchId) {
+    const match = matches.find(item => item.id === matchId);
+    return match && match.title ? match.title : "FanCode Live";
   }
 
   function render() {
@@ -903,9 +992,14 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
   }
 
   grid.addEventListener("click", event => {
-    const button = event.target.closest("[data-play-match]");
-    if (!button) return;
-    openInNsPlayer(button.dataset.playMatch);
+    const copyButton = event.target.closest("[data-copy-match]");
+    if (copyButton) {
+      copyStreamLink(copyButton.dataset.copyMatch, copyButton);
+      return;
+    }
+
+    const openButton = event.target.closest("[data-open-match]");
+    if (openButton) openInNsPlayer(openButton.dataset.openMatch);
   });
 
   search.addEventListener("input", render);
