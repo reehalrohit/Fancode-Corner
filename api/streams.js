@@ -18,7 +18,9 @@ function safeMatchoraUrl(value, pathPrefix = "") {
   if (typeof value !== "string" || !value.trim()) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || !ALLOWED_HOSTS.has(url.hostname.toLowerCase())) return null;
+    const host = url.hostname.toLowerCase();
+    const allowedHost = [...ALLOWED_HOSTS].some(domain => host === domain || host.endsWith("." + domain));
+    if (url.protocol !== "https:" || !allowedHost) return null;
     if (pathPrefix && !url.pathname.startsWith(pathPrefix)) return null;
     return url.href;
   } catch {
@@ -36,6 +38,7 @@ function normalizeChannel(channel) {
     country: clean(channel.country),
     quality: clean(channel.quality),
     language: clean(channel.lang || channel.language),
+    embedUrl: safeMatchoraUrl(channel.embed_url, "/embed/match/"),
     watching: Number.isFinite(Number(channel.watching)) ? Number(channel.watching) : 0,
     playing: channel.playing === true,
     dead: channel.dead === true,
@@ -87,7 +90,8 @@ function normalizeEvent(event) {
     channels,
     pageUrl: safeMatchoraUrl(event.page_url, "/match/") || BASE_URL + "/",
     // Matchora's documented iframe endpoint; no raw media URL is generated or exposed.
-    embedUrl: BASE_URL + "/embed/match/" + encodeURIComponent(id),
+    embedUrl: safeMatchoraUrl(event.embed_url, "/embed/match/") ||
+      BASE_URL + "/embed/match/" + encodeURIComponent(id),
     playbackAvailable: true,
   };
 }
