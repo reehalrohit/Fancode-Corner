@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0c0c">
-  <meta name="description" content="FanCode live sports and upcoming match directory.">
-  <title>Sports Corner | FanCode Live Events</title>
+  <meta name="description" content="Matchora live sports and upcoming match directory.">
+  <title>Sports Corner | Live Sports Schedule</title>
 
   <style>
     :root {
@@ -485,7 +485,17 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 .play-button.copy-button { background:#fff; color:#0c0c0c; }
 .playback-panel .play-hint { line-height:1.5; }
 @media(max-width:480px) { .playback-actions { grid-template-columns:1fr; } }
-</style>
+
+    .team-banner{display:flex;align-items:center;justify-content:center;gap:22px;padding:16px;background:radial-gradient(ellipse at center,#283858,#111a2b)}
+    .team-banner img{width:58px;height:58px;object-fit:contain}.team-banner span{color:#c8d4e7;font-size:13px;font-weight:850}
+    .playback-panel{display:grid;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+    .channel-summary{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.channel-summary strong{color:var(--text)}
+    .playback-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .play-button{display:flex;min-height:43px;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #3977bd;border-radius:10px;background:linear-gradient(135deg,#245ba0,#344d91);color:#fff;font-weight:750;text-align:center}
+    .play-button.secondary{border-color:#454545;background:#202020;color:var(--text)}
+    .play-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.live-detail{color:#ff9da8;font-weight:800}
+    @media(max-width:480px){.playback-actions{grid-template-columns:1fr}.team-banner img{width:48px;height:48px}}
+  </style>
 </head>
 
 <body>
@@ -496,27 +506,22 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       SPORTS CORNER
     </div>
     <span class="connection" id="connection">
-      Connecting to FanCode
+      Connecting to Matchora
     </span>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <span class="eyebrow">FANCODE EVENT DIRECTORY</span>
+    <span class="eyebrow">Matchora EVENT DIRECTORY</span>
     <h1>Live & Upcoming Sports</h1>
     <p class="lead">
       Discover live matches and upcoming fixtures across
-      sports categories, powered by the FanCode event feed.
+      sports categories, powered by the Matchora event feed.
     </p>
   </section>
 
-  <section class="section" aria-label="NS Player instructions">
-    <div class="notice">
-      <strong>Watch with NS Player</strong><br>
-      Choose a stream quality and tap <strong>Open NS Player</strong> to try direct playback. If it does not open or load, tap <strong>Copy stream link</strong>, open NS Player, select <strong>Media Stream URL</strong>, paste the copied link, and tap Play.
-    </div>
-  </section>
+  <section class="section" aria-label="Matchora playback information"><div class="notice"><strong>Watch with Matchora</strong><br>Select <strong>Watch match</strong> to open the provider’s embedded player. Matchora manages channel selection and playback; its player and advertising remain intact.</div></section>
 
   <section class="metrics">
     <div class="metric">
@@ -575,11 +580,11 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     </div>
 
     <div class="match-grid" id="match-grid" aria-live="polite">
-      <div class="empty">Fetching FanCode events...</div>
+      <div class="empty">Fetching Matchora events...</div>
     </div>
 
     <div class="meta">
-      <span id="source-status">Connecting to FanCode...</span>
+      <span id="source-status">Connecting to Matchora...</span>
     </div>
   </section>
 
@@ -587,8 +592,8 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     <div class="notice">
       <strong>About Sports Corner</strong><br>
       This directory displays event metadata supplied by
-      the FanCode event feed. Match playback is not hosted
-      or reproduced by this website. Use official FanCode
+      the Matchora event feed. Match playback is not hosted
+      or reproduced by this website. Use official Matchora
       services and comply with their access and viewing terms.
     </div>
   </section>
@@ -603,9 +608,7 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 <script>
 (() => {
   "use strict";
-
   const API = "/api/streams";
-
   const grid = document.getElementById("match-grid");
   const search = document.getElementById("search");
   const sportFilter = document.getElementById("sport-filter");
@@ -615,280 +618,96 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
   const sourceStatus = document.getElementById("source-status");
   const connection = document.getElementById("connection");
   const tabs = [...document.querySelectorAll(".tab")];
-
   let matches = [];
   let activeStatus = "ALL";
   let loading = false;
 
-  const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  function formatKickoff(seconds) {
+    if (!seconds) return "Schedule not announced";
+    const date = new Date(Number(seconds) * 1000);
+    return Number.isNaN(date.getTime()) ? "Schedule not announced" :
+      new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  }
 
   function playbackControls(match) {
-    const options = Array.isArray(match.streamOptions)
-      ? match.streamOptions
-      : [];
-
-    if (!options.length) {
-      return '<p class="play-hint">Stream link is not available in the FanCode feed yet.</p>';
-    }
-
-    const optionMarkup = options.map((option, index) => {
-      const label = option.label || option.quality || ("Stream " + (index + 1));
-      return '<option value="' + index + '">' +
-        escapeHTML(label) +
-        '</option>';
-    }).join("");
+    const channels = Array.isArray(match.channels) ? match.channels : [];
+    const channelNames = channels.slice(0, 3).map(channel =>
+      [channel.country, channel.name].filter(Boolean).join(" ")
+    );
+    if (!channels.length) return '<p class="play-hint">No channel is currently listed.</p>';
+    const more = channels.length > 3 ? " · +" + (channels.length - 3) + " more" : "";
+    const watchUrl = "/player.html?matchId=" + encodeURIComponent(match.matchId);
 
     return `
       <div class="playback-panel">
-        <div class="playback-row">
-          <label class="quality-field">
-            <span>Stream quality</span>
-            <select class="quality-select"
-                    data-quality-match="${escapeHTML(match.id)}"
-                    aria-label="Choose stream quality for ${escapeHTML(match.title)}">
-              ${optionMarkup}
-            </select>
-          </label>
-        </div>
+        <p class="channel-summary"><strong>${escapeHTML(match.channelCount || channels.length)} channels</strong>
+          · ${escapeHTML(channelNames.join(" · "))}${escapeHTML(more)}</p>
         <div class="playback-actions">
-          <button class="play-button" type="button"
-                  data-open-match="${escapeHTML(match.id)}">
-            ▶ Open NS Player
-          </button>
-          <button class="play-button copy-button" type="button"
-                  data-copy-match="${escapeHTML(match.id)}">
-            ⧉ Copy stream link
-          </button>
+          <a class="play-button" href="${watchUrl}">▶ Watch match</a>
+          <a class="play-button secondary" href="${escapeHTML(match.pageUrl)}"
+             target="_blank" rel="noopener noreferrer">Open Matchora ↗</a>
         </div>
-        <p class="play-hint" data-playback-hint="${escapeHTML(match.id)}">
-          Try Open NS Player first. If direct playback fails, copy the selected link, open NS Player, choose “Media Stream URL”, paste the link, then tap Play.
-        </p>
+        <p class="play-hint">Playback opens in Matchora’s embedded player. Channel availability is controlled by Matchora.</p>
       </div>
     `;
-  }
-
-  function isAllowedFanCodeStream(value) {
-    try {
-      const parsed = new URL(value);
-      const hostname = parsed.hostname.toLowerCase();
-      const allowedHost =
-        hostname === "fancode.com" ||
-        hostname.endsWith(".fancode.com");
-
-      return parsed.protocol === "https:" &&
-        allowedHost &&
-        parsed.pathname.toLowerCase().endsWith(".m3u8");
-    } catch {
-      return false;
-    }
-  }
-
-  function getSelectedStream(matchId) {
-    const match = matches.find(item => item.id === matchId);
-    if (!match || !Array.isArray(match.streamOptions)) return null;
-
-    const selector = grid.querySelector(
-      '[data-quality-match="' + matchId + '"]'
-    );
-    const selectedIndex = selector ? Number(selector.value) : 0;
-    const selected = match.streamOptions[selectedIndex] || match.streamOptions[0];
-
-    return selected && isAllowedFanCodeStream(selected.url)
-      ? selected
-      : null;
-  }
-
-  async function copyStreamLink(matchId, button) {
-    const selected = getSelectedStream(matchId);
-    const hint = grid.querySelector(
-      '[data-playback-hint="' + matchId + '"]'
-    );
-
-    if (!selected) {
-      if (hint) hint.textContent = "The selected stream link is unavailable or invalid.";
-      return;
-    }
-
-    let copied = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(selected.url);
-        copied = true;
-      }
-    } catch {
-      copied = false;
-    }
-
-    if (!copied) {
-      const temporaryInput = document.createElement("textarea");
-      temporaryInput.value = selected.url;
-      temporaryInput.setAttribute("readonly", "");
-      temporaryInput.style.position = "fixed";
-      temporaryInput.style.left = "-9999px";
-      temporaryInput.style.opacity = "0";
-      document.body.appendChild(temporaryInput);
-      temporaryInput.select();
-      try {
-        copied = document.execCommand("copy");
-      } catch {
-        copied = false;
-      }
-      temporaryInput.remove();
-    }
-
-    if (copied) {
-      if (button) {
-        button.textContent = "✓ Link copied";
-        window.setTimeout(() => {
-          if (button.isConnected) button.textContent = "⧉ Copy stream link";
-        }, 2200);
-      }
-      if (hint) {
-        hint.textContent = "Link copied! Now open NS Player → Media Stream URL → paste the link → Play.";
-      }
-      sourceStatus.textContent = "Stream link copied. Paste it into NS Player's Media Stream URL field.";
-    } else {
-      if (hint) {
-        hint.textContent = "Copy was blocked by the browser. Try again or select the stream URL manually in NS Player.";
-      }
-      sourceStatus.textContent = "Unable to copy the stream link automatically.";
-    }
-  }
-
-  function openInNsPlayer(matchId) {
-    const selected = getSelectedStream(matchId);
-    if (!selected) {
-      sourceStatus.textContent = "Selected stream URL is not a valid FanCode HLS link.";
-      return;
-    }
-
-    const playerPackage = "com.genuine.leone";
-    const storeUrl =
-      "https://play.google.com/store/apps/details?id=" + playerPackage;
-
-    if (/Android/i.test(navigator.userAgent)) {
-      const parsedUrl = new URL(selected.url);
-      const intentUrl =
-        "intent://" + parsedUrl.host + parsedUrl.pathname + parsedUrl.search +
-        "#Intent;scheme=" + parsedUrl.protocol.replace(":", "") +
-        ";action=android.intent.action.VIEW" +
-        ";type=video/*" +
-        ";package=" + playerPackage +
-        ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
-        ";end";
-
-      // Navigate directly from the user's tap, as required by Android intent handling.
-      window.location.href = intentUrl;
-      return;
-    }
-
-    window.open(storeUrl, "_blank", "noopener,noreferrer");
-    sourceStatus.textContent = "Copy the selected stream link and paste it into NS Player on your Android device.";
-  }
-
-  function matchTitle(matchId) {
-    const match = matches.find(item => item.id === matchId);
-    return match && match.title ? match.title : "FanCode Live";
   }
 
   function render() {
     const query = search.value.trim().toLowerCase();
     const sport = sportFilter.value;
-
     const visible = matches.filter(match => {
-      const statusMatch =
-        activeStatus === "ALL" ||
-        match.status === activeStatus;
-
-      const sportMatch =
-        !sport || match.category.toLowerCase() === sport;
-
+      const statusMatch = activeStatus === "ALL" || match.status === activeStatus;
+      const sportMatch = !sport || match.category.toLowerCase() === sport;
       const searchable = [
-        match.title,
-        match.matchName,
-        match.tournament,
-        match.category,
-        match.team1,
-        match.team2
+        match.title, match.tournament, match.category, match.team1, match.team2,
+        ...(Array.isArray(match.channels) ? match.channels.map(channel => channel.name) : [])
       ].join(" ").toLowerCase();
-
-      return statusMatch && sportMatch &&
-        searchable.includes(query);
+      return statusMatch && sportMatch && searchable.includes(query);
     });
 
     count.textContent = visible.length + " events shown";
-
-    const live = matches.filter(
-      match => match.status === "LIVE"
-    ).length;
-
-    const upcoming = matches.filter(
-      match => match.status === "UPCOMING"
-    ).length;
-
-    summary.textContent =
-      live + " live · " + upcoming + " upcoming";
-
-    tabs.forEach(tab => {
-      tab.setAttribute(
-        "aria-pressed",
-        String(tab.dataset.status === activeStatus)
-      );
-    });
+    const live = matches.filter(match => match.status === "LIVE").length;
+    const upcoming = matches.filter(match => match.status === "UPCOMING").length;
+    summary.textContent = live + " live · " + upcoming + " upcoming";
+    tabs.forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.status === activeStatus)));
 
     if (!visible.length) {
-      grid.innerHTML =
-        '<div class="empty">No events found for this filter.</div>';
+      grid.innerHTML = '<div class="empty">No events found for this filter.</div>';
       return;
     }
 
     grid.innerHTML = visible.map(match => {
       const isLive = match.status === "LIVE";
-
-      const poster = match.poster
-        ? '<img class="poster" src="' +
-          escapeHTML(match.poster) +
-          '" alt="' + escapeHTML(match.title) +
-          '" loading="lazy">'
-        : '<div class="poster"></div>';
+      const label = isLive ? "● LIVE NOW" :
+        match.status === "COMPLETED" ? "COMPLETED" : "UPCOMING";
+      const homeBadge = match.homeBadge
+        ? '<img src="' + escapeHTML(match.homeBadge) + '" alt="" loading="lazy">' : "";
+      const awayBadge = match.awayBadge
+        ? '<img src="' + escapeHTML(match.awayBadge) + '" alt="" loading="lazy">' : "";
+      const poster = '<div class="poster team-banner" aria-hidden="true">' +
+        homeBadge + '<span>VS</span>' + awayBadge + '</div>';
+      const liveDetail = isLive && (match.minute || match.score)
+        ? '<p class="detail live-detail">' +
+          escapeHTML([match.minute ? match.minute + "'" : "", match.score].filter(Boolean).join(" · ")) +
+          '</p>' : "";
 
       return `
         <article class="match-card">
           ${poster}
           <div class="match-body">
             <div class="tags">
-              <span class="tag ${isLive ? "live" : ""}">
-                ${isLive ? "● LIVE NOW" : "UPCOMING"}
-              </span>
-              <span class="tag">
-                ${escapeHTML(match.category)}
-              </span>
-              <span class="tag">FanCode</span>
+              <span class="tag ${isLive ? "live" : ""}">${label}</span>
+              <span class="tag">${escapeHTML(match.category)}</span>
+              <span class="tag">Matchora</span>
             </div>
-
             <h3>${escapeHTML(match.title)}</h3>
-
-            <p class="tournament">
-              ${escapeHTML(match.tournament)}
-            </p>
-
-            <p class="detail">
-              ${escapeHTML(match.team1)}
-              ${match.team1 && match.team2 ? " vs " : ""}
-              ${escapeHTML(match.team2)}
-            </p>
-
-            <p class="detail">
-              ${escapeHTML(match.startTime)}
-            </p>
-
+            <p class="tournament">${escapeHTML(match.tournament)}</p>
+            ${liveDetail}
+            <p class="detail">${escapeHTML(formatKickoff(match.kickoff))}</p>
             ${playbackControls(match)}
           </div>
         </article>
@@ -898,91 +717,49 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 
   function updateSportsFilter() {
     const current = sportFilter.value;
-
-    const sports = [
-      ...new Set(matches.map(match => match.category))
-    ].sort();
-
-    sportFilter.innerHTML =
-      '<option value="">All sports</option>' +
-      sports.map(sport =>
-        '<option value="' +
-        escapeHTML(sport.toLowerCase()) +
-        '">' + escapeHTML(sport) + '</option>'
-      ).join("");
-
-    sportFilter.value = sports.some(
-      sport => sport.toLowerCase() === current
-    ) ? current : "";
+    const sports = [...new Set(matches.map(match => match.category))].sort();
+    sportFilter.innerHTML = '<option value="">All sports</option>' +
+      sports.map(sport => '<option value="' + escapeHTML(sport.toLowerCase()) + '">' +
+        escapeHTML(sport) + '</option>').join("");
+    sportFilter.value = sports.some(sport => sport.toLowerCase() === current) ? current : "";
   }
 
   async function loadEvents() {
     if (loading) return;
     loading = true;
-
     const button = document.getElementById("refresh-button");
     button.disabled = true;
     button.textContent = "Loading...";
-
     try {
       const response = await fetch(API, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-        cache: "no-store"
+        method: "GET", headers: { Accept: "application/json" }, cache: "no-store"
       });
-
       const data = await response.json();
-
       if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "FanCode API unavailable");
+        throw new Error(data.message || "Matchora API unavailable");
       }
-
-      matches = Array.isArray(data.matches)
-        ? data.matches
-        : [];
-
-      document.getElementById("total-count").textContent =
-        data.count ?? matches.length;
-
-      document.getElementById("live-count").textContent =
-        data.liveCount ?? 0;
-
-      document.getElementById("upcoming-count").textContent =
-        data.upcomingCount ?? 0;
-
-      updated.textContent =
-        "Updated " +
-        new Date(data.generatedAt).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-
-      sourceStatus.textContent =
-        "FanCode feed · " +
-        (data.sourceUpdatedAt || "Latest available data");
-
-      connection.textContent = "FanCode connected";
+      matches = Array.isArray(data.matches) ? data.matches : [];
+      document.getElementById("total-count").textContent = data.count ?? matches.length;
+      document.getElementById("live-count").textContent = data.liveCount ?? 0;
+      document.getElementById("upcoming-count").textContent = data.upcomingCount ?? 0;
+      updated.textContent = "Updated " + new Date(data.generatedAt).toLocaleTimeString([], {
+        hour: "2-digit", minute: "2-digit"
+      });
+      sourceStatus.textContent = "Matchora schedule · " + matches.length + " watchable events";
+      connection.textContent = "Matchora connected";
       connection.classList.remove("error");
-
       updateSportsFilter();
       render();
-
     } catch (error) {
       connection.textContent = "Feed unavailable";
       connection.classList.add("error");
-
       sourceStatus.textContent = error.message;
-      count.textContent = "Unable to load events";
-
-      grid.innerHTML =
-        '<div class="empty">' +
-        '<p>FanCode event data could not be loaded.</p>' +
-        '<button class="refresh" id="retry-button">Try again</button>' +
-        '</div>';
-
-      document.getElementById("retry-button")
-        ?.addEventListener("click", loadEvents);
-
+      count.textContent = "Unable to refresh events";
+      if (!matches.length) {
+        grid.innerHTML = '<div class="empty"><p>Matchora event data could not be loaded.</p>' +
+          '<button class="refresh" id="retry-button" type="button">Try again</button></div>';
+        document.getElementById("retry-button")?.addEventListener("click", loadEvents);
+      }
     } finally {
       loading = false;
       button.disabled = false;
@@ -990,38 +767,16 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     }
   }
 
-  grid.addEventListener("click", event => {
-    const copyButton = event.target.closest("[data-copy-match]");
-    if (copyButton) {
-      copyStreamLink(copyButton.dataset.copyMatch, copyButton);
-      return;
-    }
-
-    const openButton = event.target.closest("[data-open-match]");
-    if (openButton) openInNsPlayer(openButton.dataset.openMatch);
-  });
-
   search.addEventListener("input", render);
   sportFilter.addEventListener("change", render);
-
-  tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      activeStatus = tab.dataset.status;
-      render();
-    });
-  });
-
-  document.getElementById("refresh-button")
-    .addEventListener("click", loadEvents);
-
-  document.getElementById("year").textContent =
-    new Date().getFullYear();
-
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    activeStatus = tab.dataset.status;
+    render();
+  }));
+  document.getElementById("refresh-button").addEventListener("click", loadEvents);
+  document.getElementById("year").textContent = new Date().getFullYear();
   loadEvents();
-
-  // Poll the feed every 30 seconds.
-  window.setInterval(loadEvents, 30000);
-
+  window.setInterval(loadEvents, 60_000);
 })();
 </script>
 </body>
