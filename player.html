@@ -20,8 +20,8 @@
     .status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#181818;color:#ded8c7;font-size:12px}
     .reload-player{flex:none;padding:7px 10px;border:1px solid #454545;border-radius:8px;background:#202020;color:var(--text);font:inherit;font-weight:750;cursor:pointer}
     .panel{display:grid;gap:12px;margin-top:16px;padding:18px;border:1px solid #333;border-radius:14px;background:#151515}
-    label{display:grid;gap:7px;font-size:13px;font-weight:750}
-    select{width:100%;padding:12px;border:1px solid #454545;border-radius:10px;background:#090909;color:var(--text);font:inherit}
+    .source-picker{display:grid;gap:7px;font-size:13px;font-weight:750}
+    .source-picker select{width:100%;padding:12px;border:1px solid #454545;border-radius:10px;background:#090909;color:var(--text);font:inherit}
     .actions{display:flex;flex-wrap:wrap;gap:10px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid #615119;border-radius:10px;background:var(--accent);color:#111;font-size:13px;font-weight:800}
     .action.secondary{border-color:#454545;background:#202020;color:var(--text)}
     .notice{margin-top:16px;padding:15px;border:1px solid #615119;border-radius:12px;background:#211b0b;color:#e8dba9;font-size:12px}
@@ -36,6 +36,11 @@
       <div class="frame-wrap" id="frame-wrap"><div style="padding:24px;color:#aaa">Loading player…</div></div>
       <div class="status"><span id="player-status" role="status" aria-live="polite">Preparing player…</span><button class="reload-player" id="reload-player" type="button">Reload player</button></div>
     </section>
+    <section class="panel" id="source-panel" hidden>
+      <label class="source-picker" for="source-select">Choose source
+        <select id="source-select" aria-label="Choose playback source"></select>
+      </label>
+    </section>
   </main>
   <script>
   (() => {
@@ -47,13 +52,16 @@
     const MATCHORA_EMBED_HOSTS = ["https://matchora.st", "https://matchora.pro", "https://matchora.link", "https://es.matchora.pro"];
     let matchoraEmbedOriginPromise = null;
     let currentMatch = null;
-    let currentData = null;
+    let currentSources = [];
+    let selectedSourceId = "";
     const api = isOffside ? "/api/offside" : "/api/streams";
     const title = document.getElementById("match-title");
     const meta = document.getElementById("match-meta");
     const frameWrap = document.getElementById("frame-wrap");
     const status = document.getElementById("player-status");
     const reloadButton = document.getElementById("reload-player");
+    const sourcePanel = document.getElementById("source-panel");
+    const sourceSelect = document.getElementById("source-select");
     const setStatus = message => { status.textContent = message; };
 
     function safeEmbedUrl(value) {
@@ -119,7 +127,7 @@
       return matchoraEmbedOriginPromise;
     }
 
-    async function mountPlayer(match) {
+    async function mountPlayer(match, chosenSource) {
       const iframe = document.createElement("iframe");
       iframe.title = "Live match — " + (match.title || "sports event");
       iframe.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
@@ -128,10 +136,10 @@
       // Keep the provider's official iframe unmodified and unsandboxed.
 
       if (isOffside) {
-        const offsideEmbed = match.embedUrl ||
-          (Array.isArray(match.channels) ? match.channels.find(item => item && item.embedUrl)?.embedUrl : "");
+        const selected = chosenSource || currentSources.find(item => String(item.id) === selectedSourceId) || currentSources[0];
+        const offsideEmbed = selected?.embedUrl || match.embedUrl;
         if (!offsideEmbed) throw new Error("The player is not available for this fixture yet.");
-        // Offside's embed URL is used exactly as supplied.
+        // Offside's selected embed URL is used exactly as supplied.
         iframe.src = safeEmbedUrl(offsideEmbed);
         setStatus("Opening player…");
       } else {
@@ -178,11 +186,19 @@
         }
 
         currentMatch = match;
-        currentData = data;
+        currentSources = isOffside && Array.isArray(match.channels)
+          ? match.channels.filter(item => item && item.embedUrl) : [];
+        selectedSourceId = currentSources.length ? String(currentSources[0].id) : "";
+        sourcePanel.hidden = !isOffside || currentSources.length === 0;
+        sourceSelect.innerHTML = currentSources.map((item, index) => {
+          const number = Number(item.number || item.id || index + 1);
+          return '<option value="' + String(item.id).replace(/[^A-Za-z0-9_-]/g, '') + '">Source ' + number + '</option>';
+        }).join("");
+        sourceSelect.value = selectedSourceId;
         title.textContent = match.title || "Live match";
         meta.textContent = [match.tournament,match.category,match.status].filter(Boolean).join(" · ");
         document.title = (match.title || "Match Player") + " | Sports Corner";
-        await mountPlayer(match);
+        await mountPlayer(match, currentSources[0]);
       } catch (error) {
         title.textContent = "Match unavailable";
         meta.textContent = error.message;
@@ -191,9 +207,19 @@
       }
     }
 
+    sourceSelect.addEventListener("change", () => {
+      selectedSourceId = sourceSelect.value;
+      const selected = currentSources.find(item => String(item.id) === selectedSourceId);
+      if (currentMatch && selected) {
+        mountPlayer(currentMatch, selected).catch(error => setStatus(error.message));
+      }
+    });
+
     reloadButton.addEventListener("click", () => {
-      if (currentMatch) mountPlayer(currentMatch).catch(error => setStatus(error.message));
-      else loadMatch();
+      if (currentMatch) {
+        const selected = currentSources.find(item => String(item.id) === selectedSourceId);
+        mountPlayer(currentMatch, selected).catch(error => setStatus(error.message));
+      } else loadMatch();
     });
     loadMatch();
   })();
