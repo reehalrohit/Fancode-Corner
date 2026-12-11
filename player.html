@@ -147,12 +147,12 @@ button:disabled { opacity:.5; cursor:not-allowed; }
     return parsed;
   }
 
-  function makeNsIntent(streamUrl, streamTitle = 'Sports Corner') {
+  function makeNsIntent(streamUrl) {
     const parsed = validateUrl(streamUrl);
     const intentTarget = parsed.host + parsed.pathname + parsed.search;
     return 'intent://' + intentTarget +
-      '#Intent;scheme=https;type=video/*;action=android.intent.action.VIEW;package=' + NS_PACKAGE +
-      ';S.title=' + encodeURIComponent(streamTitle) +
+      '#Intent;scheme=' + parsed.protocol.replace(':', '') +
+      ';action=android.intent.action.VIEW;type=video/*;package=' + NS_PACKAGE +
       ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
   }
 

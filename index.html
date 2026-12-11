@@ -774,19 +774,18 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       "https://play.google.com/store/apps/details?id=" + playerPackage;
 
     if (/Android/i.test(navigator.userAgent)) {
-      // Try Android's browser-resolvable VIEW intent for the selected HLS URL.
-      // The Copy stream link action remains available as a manual fallback.
       const parsedUrl = new URL(selected.url);
       const intentUrl =
         "intent://" + parsedUrl.host + parsedUrl.pathname + parsedUrl.search +
-        "#Intent;scheme=https;type=video/*" +
+        "#Intent;scheme=" + parsedUrl.protocol.replace(":", "") +
         ";action=android.intent.action.VIEW" +
+        ";type=video/*" +
         ";package=" + playerPackage +
-        ";S.title=" + encodeURIComponent(matchTitle(matchId)) +
         ";S.browser_fallback_url=" + encodeURIComponent(storeUrl) +
         ";end";
 
-      window.location.assign(intentUrl);
+      // Navigate directly from the user's tap, as required by Android intent handling.
+      window.location.href = intentUrl;
       return;
     }
 
