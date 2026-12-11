@@ -38,7 +38,7 @@ function normalizeChannel(channel) {
     country: clean(channel.country),
     quality: clean(channel.quality),
     language: clean(channel.lang || channel.language),
-    embedUrl: safeMatchoraUrl(channel.embed_url, "/embed/match/"),
+    embedUrl: safeMatchoraUrl(channel.embed_url, "/embed/channel/"),
     watching: Number.isFinite(Number(channel.watching)) ? Number(channel.watching) : 0,
     playing: channel.playing === true,
     dead: channel.dead === true,
