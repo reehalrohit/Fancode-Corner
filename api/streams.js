@@ -48,7 +48,7 @@ function normalizeEvent(event) {
   if (!id) return null;
 
   const channels = Array.isArray(event.channels)
-    ? event.channels.map(normalizeChannel).filter(Boolean)
+    ? event.channels.map(normalizeChannel).filter(channel => channel && !channel.dead)
     : [];
   if (!channels.length) return null;
 
@@ -80,7 +80,7 @@ function normalizeEvent(event) {
     minute: clean(event.minute),
     score: clean(event.score),
     watching: Number.isFinite(Number(event.watching)) ? Number(event.watching) : 0,
-    channelCount: Number.isFinite(Number(event.channel_count)) ? Number(event.channel_count) : channels.length,
+    channelCount: channels.length,
     homeBadge: safeMatchoraUrl(event.home_badge, "/img"),
     awayBadge: safeMatchoraUrl(event.away_badge, "/img"),
     leagueBadge: safeMatchoraUrl(event.league_badge, "/img"),
