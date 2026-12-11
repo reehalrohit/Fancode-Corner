@@ -65,3 +65,10 @@ v7 App Gate Update
 - Download label: FANCODE & SONYLIV LIVE EVENTS (12.7 MB)
 - URL: https://appteka.store/app/640r323808
 - Added a prominent mobile-friendly download button.
+
+
+v8 Matchora player connectivity update
+- Added Matchora's documented multi-domain player health checks and embed fallback.
+- Retains the official /embed/match/{id}?ch={channel_id} player flow and advertising.
+- Corrected Matchora channel embed URL validation to /embed/channel/{channel_id}.
+- Prevents older channel-switch requests from replacing a newer selected player.
