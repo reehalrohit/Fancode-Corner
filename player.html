@@ -59,7 +59,10 @@
 
     function makeEmbedUrl(value, channelId) {
       const url = new URL(value);
-      if (url.protocol !== "https:" || url.hostname !== "matchora.st" ||
+      const host = url.hostname.toLowerCase();
+      const allowedHost = ["matchora.st", "matchora.pro", "matchora.link", "es.matchora.pro"]
+        .some(domain => host === domain || host.endsWith("." + domain));
+      if (url.protocol !== "https:" || !allowedHost ||
           !url.pathname.startsWith("/embed/match/")) {
         throw new Error("The Matchora embed URL failed validation.");
       }
@@ -85,7 +88,7 @@
       if (!channel) throw new Error("No channel is currently listed for this event.");
       const iframe = document.createElement("iframe");
       iframe.title = "Matchora player — " + (match.title || "sports event");
-      iframe.src = makeEmbedUrl(match.embedUrl, channel.id);
+      iframe.src = makeEmbedUrl(channel.embedUrl || match.embedUrl, channel.id);
       iframe.allow = "autoplay; fullscreen";
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
