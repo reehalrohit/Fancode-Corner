@@ -72,3 +72,10 @@ v8 Matchora player connectivity update
 - Retains the official /embed/match/{id}?ch={channel_id} player flow and advertising.
 - Corrected Matchora channel embed URL validation to /embed/channel/{channel_id}.
 - Prevents older channel-switch requests from replacing a newer selected player.
+
+
+v9 Playback and clean interface update
+- Matchora playback now opens the official match-level iframe without forcing a broadcaster channel; the provider can select and switch to a working channel itself.
+- Offside uses its primary official embed URL, falling back to the first published embed when necessary.
+- Removed provider names, channel/source lists, and source counts from the visible app interface.
+- Simplified the match page and added a player reload control.
