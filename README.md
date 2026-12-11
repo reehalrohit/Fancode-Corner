@@ -1,54 +1,46 @@
 # Sports Corner
 
-A mobile-friendly sports discovery website with event listings from two configured sources.
+A responsive sports discovery website powered by the Matchora public schedule API.
 
 ## Features
 
-- Responsive directory for CDN Live TV and StreamFree.
-- Search, live/upcoming/completed status filters, and dynamic sport/source filters.
-- Source health with each provider's status and event count.
-- Event summaries for live, upcoming and completed listings.
-- Server-side event aggregation at `/api/streams`.
-- Source-provided player-page handoff from event cards.
-- Vercel serverless API; no build command or environment variables required.
-- No extraction, hosting, modification or proxying of third-party media; no DRM or access-control circumvention.
+- Live and upcoming event directory across sports.
+- Search by team, competition, sport, or channel.
+- Live/upcoming status filters and dynamic sport filters.
+- Event cards show teams, competition, start time, and available broadcaster channels.
+- Dedicated match page with a Matchora iframe embed and channel preselection.
+- Server-side schedule normalization at `/api/streams`.
+- No API key or environment variables required for the public Matchora feed.
+- No direct stream extraction, hosting, modification, or proxying.
 
-## Event Sources
+## Event source
 
-### 1. CDN Live TV
+**Provider:** [Matchora Developer API](https://matchora.st/developers)
 
-Website: https://cdnlivetv.is/
+**Schedule endpoint:** `https://matchora.st/api/v1/schedule?watchable=1`
 
-API:
-`https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free`
+The API returns an `events` array with event IDs, teams, leagues, sport, kickoff timestamp, status, badges, channel metadata, match pages, and embed information. The `watchable=1` filter limits listings to fixtures with at least one channel.
 
-Provides live, upcoming and finished sports events, teams, tournaments, schedules, statuses and channel information. Events remain visible even when the source has not supplied a player channel yet.
+## Playback
 
-### 2. StreamFree
+Each event opens at `/player.html?matchId={id}` and embeds `https://matchora.st/embed/match/{id}`. A specific broadcaster can be preselected with the documented `?ch={channel_id}` parameter.
 
-Website: https://streamfree.top/api
+Playback stays inside Matchora's iframe. Its public API does not expose direct HLS or MP4 URLs, so direct-stream copying and external-player handoff are not supported for this source. Matchora's developer documentation says its free embed includes Matchora advertising and asks integrators not to strip or cover it. For ad-free use, consult Matchora's commercial offering.
 
-API:
-`https://streamfree.top/api/v1/streams`
-
-Provides streams that are currently up, including categories, league information, timestamps and source-provided player destinations. Its documented streams endpoint is not an upcoming-fixture schedule.
+The schedule API is rate-limited per IP. Sports Corner caches its normalized response at the Vercel edge for 30 seconds and refreshes the browser view once per minute.
 
 ## API
 
-The `/api/streams` endpoint retrieves both configured sources independently, normalizes their event data and combines the results.
-
-- One unavailable source does not prevent the other from loading.
-- The response reports source availability and event counts.
-- Responses are cached at the Vercel edge for approximately 30 seconds.
+The local `GET /api/streams` endpoint fetches Matchora's schedule, validates event and channel IDs, normalizes status/kickoff/competition/channel/team-badge data, reports event counts, and returns a controlled error if the upstream request fails.
 
 ## Deploy
 
-Import this repository into Vercel with the project root set to the repository root. No build command or environment variables are required by the event aggregation endpoint.
+Import this repository into Vercel with the project root set to the repository root. No build command or environment variables are required.
 
-Checks:
 - Homepage: `/`
 - Event data API: `/api/streams`
+- Match player: `/player.html?matchId={event_id}`
 
-## Source and Rights Notice
+## Source and rights notice
 
-Sports Corner displays event metadata from the configured third-party sources and links to source-provided player pages. It does not host, extract, proxy or modify broadcasts, or bypass DRM, subscriptions, geographic restrictions or provider access controls. Review each source's terms and applicable viewing rights.
+Sports Corner is an independent event directory. Matchora states that it indexes publicly listed broadcast schedules and links to third-party broadcasts rather than hosting those broadcasts itself. Use the embedded player as provided, do not remove or obscure its advertising, and review provider, broadcaster, and local viewing terms.

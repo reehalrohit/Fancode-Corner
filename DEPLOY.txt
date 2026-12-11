@@ -1,4 +1,4 @@
-SPORTS CORNER — EVENT FEED DEPLOYMENT
+SPORTS CORNER — MATCHORA EVENT FEED DEPLOYMENT
 
 REPOSITORY
 reehalrohit/Fancode-Corner
@@ -6,33 +6,37 @@ reehalrohit/Fancode-Corner
 DEPLOYMENT
 1. Import the repository into Vercel.
 2. Set the project root to the repository root.
-3. No build command, output directory, or environment variables are required by the event aggregation endpoint.
-4. Deploy the configured branch.
+3. No build command or output directory is required.
+4. The public Matchora schedule endpoint needs no API key or environment variable.
+5. Deploy the configured branch. The app-only access system still requires its existing environment variables.
 
-CONFIGURED EVENT SOURCES
+CONFIGURED EVENT SOURCE
 
-1. CDN Live TV
-Website: https://cdnlivetv.is/
-API: https://api.cdnlivetv.is/api/v1/events/sports/?user=cdnlivetv&plan=free
+Matchora Developer API
+Documentation: https://matchora.st/developers
+Schedule API: https://matchora.st/api/v1/schedule?watchable=1
 
-2. StreamFree
-Website: https://streamfree.top/api
-API: https://streamfree.top/api/v1/streams
+The watchable schedule returns events and available channel metadata. The local /api/streams endpoint normalizes that data, caches it at the Vercel edge for 30 seconds, and the homepage refreshes every 60 seconds.
 
 FRONTEND EVENT DISPLAY
-- Live, upcoming and completed status filters.
-- Dynamic sport and source filters.
-- Each source status is displayed, including unavailable-source errors.
-- CDN Live TV events remain visible when no player channel is attached yet.
-- StreamFree's streams endpoint is treated as currently-live streams only.
+- Live, upcoming and completed event statuses.
+- Search by teams, tournament, sport or channel.
+- Dynamic sport filter.
+- Available channel count and channel summaries on event cards.
 - Automatic refresh every 60 seconds.
+
+PLAYER HANDOFF
+- Event cards link to /player.html?matchId={event_id}.
+- The player page embeds Matchora's supplied embed URL, with a generated documented embed-path fallback.
+- A listed channel may be preselected using the channel ID.
+- Playback remains inside Matchora's player. Its player advertising must not be removed, hidden or covered.
+- The public schedule does not provide a direct media URL for NS Player handoff.
 
 CHECKS
 - Homepage: /
 - Event data API: /api/streams
+- Match player: /player.html?matchId={event_id}
 
-PLAYER HANDOFF
-- StreamFree: validated source-provided /embed/{category}/{stream_key} page.
-- CDN Live TV: channel-player page on cdnlivetv.is.
+The app-only user-agent gate, daily access-code flow, signed session cookies, DNS/reputation checks, and Telegram integration remain separate from the event source integration and were not changed by the Matchora migration.
 
-The API returns event metadata and player-page destinations only. It does not extract, host, modify or proxy underlying broadcasts or bypass provider access controls. Review each source's terms and applicable viewing rights before use.
+Sports Corner displays third-party event metadata and the provider's embedded player. It does not extract, host, modify, or proxy broadcasts, or bypass provider access controls. Review Matchora, broadcaster and applicable viewing terms.

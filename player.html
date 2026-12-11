@@ -1,366 +1,154 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0c0c"><meta name="description" content="Sports Corner network player for authorized HLS and MP4 sources.">
-<title>Network Stream Player | Sports Corner</title>
-<style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--text:#f4f7fb;--muted:#9baac0;--blue:#6ea8ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#1b3157 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}.wrap{width:min(900px,calc(100% - 28px));margin:auto}header{border-bottom:1px solid var(--line);background:#080d18ef}
-.nav{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:850;letter-spacing:.3px}.back{color:#b8c9e2;font-size:13px}
-main{padding:34px 0 50px}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-1px;margin:0 0 8px}.muted{color:var(--muted)}
-.player-shell{overflow:hidden;background:#000;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px #0006}
-video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
-.status{padding:11px 14px;background:#111a2b;color:#c7d6eb;font-size:12px;min-height:42px}
-.panel{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-label{display:block;font-weight:750;margin-bottom:8px}.input-row{display:flex;gap:9px;align-items:stretch}
-input{flex:1;min-width:0;padding:13px 14px;border-radius:11px;border:1px solid #344866;background:#0b1423;color:var(--text);font:inherit;outline:none}
-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6ea8ff22}
-button,.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:12px 15px;background:linear-gradient(135deg,#3479ed,#6759db);color:#fff;font:inherit;font-weight:750;font-size:13px;cursor:pointer}
-.action.secondary{background:#1b2940;border:1px solid #344866}
-.action[aria-disabled=true]{opacity:.45;pointer-events:none}
-.actions,.event-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
-.help{font-size:12px;color:var(--muted);margin:10px 0 0}
-.notice{margin-top:16px;padding:14px;border:1px solid #67532b;background:#211b10;border-radius:13px;color:#e9d6a8;font-size:12px}
-.event-actions a{color:#b8d2ff;font-size:13px;font-weight:750}
-@media(max-width:560px){.input-row{flex-direction:column}.input-row button{min-height:46px}.panel{padding:14px}.nav{height:58px}}
- .stream-controls{display:grid;gap:12px;margin-bottom:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1423}
-.stream-controls[hidden]{display:none}.stream-select{width:100%;min-width:0;padding:12px;border:1px solid #344866;border-radius:10px;background:#0b1423;color:var(--text);font:inherit}
-.stream-controls label{font-size:13px;margin-bottom:6px}
-
-/* SPORTLINK design system — presentation-only layer */
-
-:root {
-  color-scheme: dark;
-  --color-background:#0c0c0c; --color-foreground:#f6f0df;
-  --color-muted-foreground:#6b6252; --color-primary:#ffd60a;
-  --color-primary-foreground:#0c0c0c; --color-border:#0c0c0c;
-  --color-accent:#ff3b30; --font-sans:"Space Grotesk",system-ui,sans-serif;
-  --text-base:9px; --text-lg:10px; --text-xl:11px; --text-2xl:12px;
-  --text-3xl:12.5px; --text-4xl:16px; --text-5xl:20px;
-  --space-1:4px; --space-2:5px; --space-3:6px; --space-4:8px;
-  --space-5:9px; --space-6:10px; --space-7:12px; --space-8:14px;
-  --space-9:16px; --space-10:18px; --space-11:20px; --space-12:22px; --space-13:24px;
-  --radius-sm:7px; --radius-md:9px; --radius-lg:10px; --radius-xl:12px; --radius-2xl:18px;
-  --shadow-sm:#0c0c0c 2px 2px 0 0; --shadow-md:#0c0c0c 3px 3px 0 0;
-  --shadow-lg:#0c0c0c 4px 4px 0 0; --shadow-xl:#0c0c0c 6px 6px 0 0;
-}
-body { background:#0c0c0c; color:#f6f0df; font:700 9px/normal var(--font-sans); letter-spacing:1px; }
-.wrap { width:min(900px,calc(100% - 32px)); }
-header { border-bottom:2.4px solid #0c0c0c; background:#0c0c0c; }
-.nav { gap:12px; } .brand { color:#f6f0df; font-size:12px; letter-spacing:1px; }
-.back { color:#f6f0df; font-size:10px; }
-main { padding:24px 0; }
-h1 { margin:0 0 8px; color:#f6f0df; font-size:20px; line-height:normal; letter-spacing:0; }
-.muted { color:#f6f0df; font-size:10px; }
-.player-shell { overflow:hidden; border:2.4px solid #0c0c0c; border-radius:18px; background:#0c0c0c; box-shadow:var(--shadow-xl); }
-video { background:#0c0c0c; }
-.status { min-height:42px; padding:12px 16px; background:#ffd60a; color:#0c0c0c; font-size:10px; font-weight:700; }
-.panel { margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:10px; background:#f6f0df; color:#0c0c0c; box-shadow:var(--shadow-md); }
-label { margin-bottom:8px; color:#0c0c0c; font-size:11px; font-weight:700; }
-.input-row { gap:12px; }
-input { min-width:0; padding:14px 16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; font:600 14px/normal var(--font-sans); letter-spacing:0; box-shadow:var(--shadow-lg); }
-input::placeholder { color:#6b6252; opacity:1; }
-input:focus { border-color:#0c0c0c; outline:2.4px solid #ffd60a; outline-offset:2px; box-shadow:var(--shadow-lg); }
-button,.action { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:10px 16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#ffd60a; color:#0c0c0c; font:700 12px/normal var(--font-sans); letter-spacing:1.2px; box-shadow:var(--shadow-md); cursor:pointer; }
-.action.secondary { border:2.4px solid #0c0c0c; border-radius:9px; background:#fff; color:#0c0c0c; box-shadow:var(--shadow-sm); }
-.action[aria-disabled=true] { opacity:.55; pointer-events:none; }
-.actions,.event-actions { gap:12px; margin-top:12px; }
-.help { margin:12px 0 0; color:#6b6252; font-size:10px; line-height:1.5; }
-.notice { margin-top:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#f6f0df; color:#0c0c0c; font-size:10px; line-height:1.5; box-shadow:var(--shadow-md); }
-.event-actions a { color:#f6f0df; font-size:10px; font-weight:700; text-decoration:underline; text-decoration-color:#ffd60a; text-underline-offset:3px; }
-.stream-controls { gap:12px; margin-bottom:16px; padding:16px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; }
-.stream-controls[hidden] { display:none; }
-.stream-select { width:100%; min-width:0; padding:12px; border:2.4px solid #0c0c0c; border-radius:12px; background:#fff; color:#0c0c0c; font:600 12px/normal var(--font-sans); }
-.stream-controls label { margin-bottom:8px; color:#0c0c0c; font-size:11px; }
-button:focus-visible,.action:focus-visible,a:focus-visible { outline:2.4px solid #ffd60a; outline-offset:3px; }
-@media(max-width:560px) { .input-row { gap:12px; } .input-row button { min-height:46px; } .panel { padding:12px; } .nav { height:58px; } }
-
-
-button:disabled { opacity:.5; cursor:not-allowed; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta name="description" content="Watch sports events in the Matchora embedded player.">
+  <title>Match Player | Sports Corner</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c0c0c;--line:#292929;--text:#f6f0df;--muted:#b6b1a3;--accent:#ffd60a}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:500 15px/1.5 system-ui,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1040px,calc(100% - 28px));margin:auto}
+    header{border-bottom:1px solid var(--line);background:#101010}.nav{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{font-weight:850;letter-spacing:.5px}.back{color:var(--muted);font-size:13px}main{padding:30px 0 48px}
+    .eyebrow{display:inline-flex;padding:5px 10px;border:1px solid #615119;border-radius:99px;background:#211b0b;color:var(--accent);font-size:11px;font-weight:800}
+    h1{margin:12px 0 6px;font-size:clamp(27px,5vw,42px);line-height:1.12}.muted{color:var(--muted);margin:0}
+    .player-shell{overflow:hidden;margin-top:22px;border:1px solid #333;border-radius:16px;background:#000;box-shadow:0 18px 45px #0008}
+    .frame-wrap{width:100%;aspect-ratio:16/9;min-height:250px;background:#000}
+    iframe{display:block;width:100%;height:100%;min-height:250px;border:0;background:#000}
+    .status{padding:11px 14px;background:#181818;color:#ded8c7;font-size:12px}
+    .panel{display:grid;gap:12px;margin-top:16px;padding:18px;border:1px solid #333;border-radius:14px;background:#151515}
+    label{display:grid;gap:7px;font-size:13px;font-weight:750}
+    select{width:100%;padding:12px;border:1px solid #454545;border-radius:10px;background:#090909;color:var(--text);font:inherit}
+    .actions{display:flex;flex-wrap:wrap;gap:10px}.action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid #615119;border-radius:10px;background:var(--accent);color:#111;font-size:13px;font-weight:800}
+    .action.secondary{border-color:#454545;background:#202020;color:var(--text)}
+    .notice{margin-top:16px;padding:15px;border:1px solid #615119;border-radius:12px;background:#211b0b;color:#e8dba9;font-size:12px}
+    @media(max-width:560px){main{padding-top:22px}.nav{min-height:56px}.panel{padding:14px}.frame-wrap,iframe{min-height:210px}}
+  </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="/">🏏 SPORTS CORNER</a><a class="back" href="/">← Back to matches</a></div></header>
-<main class="wrap">
-  <section style="margin-bottom:20px">
-    <p class="muted" style="margin:0 0 7px">NETWORK STREAM PLAYER</p>
-    <h1 id="event-title">Watch in Sports Corner</h1>
-    <p class="muted" id="event-meta" style="margin:8px 0 0">Play an authorized HLS or MP4 network stream here, or hand its URL to a compatible external player.</p>
-    <div class="event-actions"><a id="official-link" href="https://www.fancode.com/" target="_blank" rel="noopener noreferrer">Open official provider ↗</a></div>
-  </section>
-  <section class="player-shell" aria-label="Video player">
-    <video id="video" controls playsinline preload="metadata"></video>
-    <div class="status" id="player-status" role="status" aria-live="polite">Add an authorized stream URL below to start playback.</div>
-  </section>
-  <section class="panel">
-    <div id="stream-controls" class="stream-controls" hidden>
-      <div class="input-row">
-        <div style="flex:1;min-width:0"><label for="stream-language">Audio language</label><select id="stream-language" class="stream-select"></select></div>
-        <div style="flex:1;min-width:0"><label for="stream-quality">Stream quality</label><select id="stream-quality" class="stream-select"></select></div>
-      </div>
-      <div class="actions"><a class="action" id="ns-player-link" href="#" aria-disabled="true">▶ Open in NS Player</a></div>
-    </div>
-    <label for="stream-url">Network stream URL</label>
-    <div class="input-row">
-      <input id="stream-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/live/playlist.m3u8">
-      <button id="play-button" type="button">▶ Play here</button>
-    </div>
-    <div class="actions">
-      <a class="action secondary" id="external-player" href="#" aria-disabled="true" target="_blank" rel="noopener noreferrer">Open external player ↗</a>
-      <button class="action secondary" id="copy-stream-button" type="button" disabled>Copy stream link</button>
-      <button class="action secondary" id="stop-button" type="button">Stop playback</button>
-    </div>
-    <p class="help">Supported: HTTPS HLS (.m3u8) and direct MP4 URLs. HLS.js playback requires the source host to permit browser access (CORS). Other formats can be opened in a compatible external player.</p>
-  </section>
-  <div class="notice"><strong>Access and rights:</strong> Use only stream URLs you own or are authorized to access. Some broadcasts require an official account, subscription, or regional access. This player does not obtain stream URLs, bypass DRM, remove access controls, or proxy broadcasts. The event feeds provide metadata, not verified playback rights or official in-page stream URLs.</div>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
-<script>
-(() => {
-  const params = new URLSearchParams(location.search);
-  const matchId = params.get('matchId') || '';
-  const title = document.getElementById('event-title');
-  const meta = document.getElementById('event-meta');
-  const official = document.getElementById('official-link');
-  const input = document.getElementById('stream-url');
-  const video = document.getElementById('video');
-  const status = document.getElementById('player-status');
-  const external = document.getElementById('external-player');
-  const nsLink = document.getElementById('ns-player-link');
-  const copyButton = document.getElementById('copy-stream-button');
-  const streamControls = document.getElementById('stream-controls');
-  const languageSelect = document.getElementById('stream-language');
-  const qualitySelect = document.getElementById('stream-quality');
-  const NS_PACKAGE = 'com.genuine.leone';
-  const NS_STORE = 'https://play.google.com/store/apps/details?id=' + NS_PACKAGE;
-  let hls = null;
-  let hlsStreams = [];
-  const setStatus = message => { status.textContent = message; };
+  <header><div class="wrap nav"><a class="brand" href="/">🏏 SPORTS CORNER</a><a class="back" href="/">← Back to matches</a></div></header>
+  <main class="wrap">
+    <section><span class="eyebrow">MATCHORA PLAYER</span><h1 id="match-title">Loading match…</h1><p class="muted" id="match-meta">Retrieving event information.</p></section>
+    <section class="player-shell" aria-label="Matchora embedded player">
+      <div class="frame-wrap" id="frame-wrap"><div style="padding:24px;color:#aaa">Loading Matchora player…</div></div>
+      <div class="status" id="player-status" role="status" aria-live="polite">Connecting to Matchora…</div>
+    </section>
+    <section class="panel">
+      <label id="channel-label" for="channel-select">Broadcast channel<select id="channel-select" hidden></select></label>
+      <div class="actions"><a class="action secondary" id="matchora-link" href="https://matchora.st/" target="_blank" rel="noopener noreferrer">Open match on Matchora ↗</a></div>
+      <p class="muted">Matchora controls channel availability and playback inside its player.</p>
+    </section>
+    <div class="notice">Playback is provided by Matchora’s embedded player. Its public API does not expose direct stream URLs.
+      Matchora’s player and advertising must remain intact; this page does not extract, proxy, or modify streams.
+      Availability may depend on the broadcaster, location, or provider terms.</div>
+  </main>
+  <script>
+  (() => {
+    "use strict";
+    const matchId = new URLSearchParams(location.search).get("matchId") || "";
+    const title = document.getElementById("match-title");
+    const meta = document.getElementById("match-meta");
+    const frameWrap = document.getElementById("frame-wrap");
+    const status = document.getElementById("player-status");
+    const channelSelect = document.getElementById("channel-select");
+    const channelLabel = document.getElementById("channel-label");
+    const matchoraLink = document.getElementById("matchora-link");
+    const setStatus = message => { status.textContent = message; };
 
-  function validateUrl(value) {
-    let parsed;
-    try { parsed = new URL(value); } catch { throw new Error('Enter a complete stream URL.'); }
-    if (parsed.protocol !== 'https:') throw new Error('For this secure website, enter an HTTPS stream URL.');
-    if (parsed.username || parsed.password) throw new Error('URLs containing embedded credentials are not supported.');
-    return parsed;
-  }
-
-  function makeNsIntent(streamUrl) {
-    const parsed = validateUrl(streamUrl);
-    const intentTarget = parsed.host + parsed.pathname + parsed.search;
-    return 'intent://' + intentTarget +
-      '#Intent;scheme=' + parsed.protocol.replace(':', '') +
-      ';action=android.intent.action.VIEW;type=video/*;package=' + NS_PACKAGE +
-      ';S.browser_fallback_url=' + encodeURIComponent(NS_STORE) + ';end';
-  }
-
-  function nsPlayerHref(streamUrl, streamTitle) {
-    return /Android/i.test(navigator.userAgent)
-      ? makeNsIntent(streamUrl, streamTitle)
-      : NS_STORE;
-  }
-
-  async function copyStreamUrl() {
-    let parsed;
-    try {
-      parsed = validateUrl(input.value.trim());
-    } catch (error) {
-      setStatus(error.message);
-      return;
-    }
-
-    let copied = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(parsed.href);
-        copied = true;
+    function makeEmbedUrl(value, channelId) {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      const allowedHost = ["matchora.st", "matchora.pro", "matchora.link", "es.matchora.pro"]
+        .some(domain => host === domain || host.endsWith("." + domain));
+      if (url.protocol !== "https:" || !allowedHost ||
+          !url.pathname.startsWith("/embed/match/")) {
+        throw new Error("The Matchora embed URL failed validation.");
       }
-    } catch {
-      copied = false;
+      if (channelId) url.searchParams.set("ch", channelId);
+      return url.href;
     }
 
-    if (!copied) {
-      input.focus();
-      input.select();
+    function safePageUrl(value) {
       try {
-        copied = document.execCommand('copy');
-      } catch {
-        copied = false;
+        const url = new URL(value);
+        return url.protocol === "https:" &&
+          ["matchora.st","matchora.pro","matchora.link","es.matchora.pro"].includes(url.hostname) &&
+          url.pathname.startsWith("/match/") ? url.href : "https://matchora.st/";
+      } catch { return "https://matchora.st/"; }
+    }
+
+    function preferredChannel(channels) {
+      return channels.find(channel => channel.playing && !channel.dead) || channels[0];
+    }
+
+    function mountPlayer(match, channels) {
+      const channel = channels.find(item => item.id === channelSelect.value) || preferredChannel(channels);
+      if (!channel) throw new Error("No channel is currently listed for this event.");
+      const iframe = document.createElement("iframe");
+      iframe.title = "Matchora player — " + (match.title || "sports event");
+      iframe.src = makeEmbedUrl(channel.embedUrl || match.embedUrl, channel.id);
+      iframe.allow = "autoplay; fullscreen";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      frameWrap.replaceChildren(iframe);
+      setStatus("Matchora player loaded. Playback and channel failover are handled by Matchora.");
+    }
+
+    async function loadMatch() {
+      if (!matchId || !/^[A-Za-z0-9_-]{1,80}$/.test(matchId)) {
+        title.textContent = "Match not selected";
+        setStatus("A valid match ID is required.");
+        return;
+      }
+      try {
+        const response = await fetch("/api/streams", {
+          headers: { Accept: "application/json" }, cache: "no-store"
+        });
+        const data = await response.json();
+        if (!response.ok || data.status !== "success" || !Array.isArray(data.matches)) {
+          throw new Error(data.message || "Matchora event data is unavailable.");
+        }
+        const match = data.matches.find(event => event.matchId === matchId);
+        if (!match) throw new Error("This event is no longer in the current watchable schedule.");
+        const channels = Array.isArray(match.channels) ? match.channels : [];
+        if (!channels.length) throw new Error("No channels are currently listed for this event.");
+
+        title.textContent = match.title || "Sports event";
+        meta.textContent = [match.tournament,match.category,match.status,
+          match.minute ? match.minute + "'" : "",match.score].filter(Boolean).join(" · ");
+        document.title = (match.title || "Match Player") + " | Sports Corner";
+        matchoraLink.href = safePageUrl(match.pageUrl);
+
+        if (channels.length > 1) {
+          channelSelect.hidden = false;
+          channelSelect.innerHTML = channels.map(channel => {
+            const value = String(channel.id).replace(/[^A-Za-z0-9_-]/g, "");
+            const labelText = [channel.country,channel.name,channel.quality,channel.language]
+              .filter(Boolean).join(" · ").replace(/[&<>"']/g, "");
+            return '<option value="' + value + '">' + labelText + '</option>';
+          }).join("");
+          channelSelect.value = preferredChannel(channels).id;
+          channelLabel.firstChild.textContent = "Broadcast channel";
+        } else {
+          channelSelect.hidden = true;
+          channelLabel.firstChild.textContent = "Broadcast channel: " + channels[0].name;
+        }
+
+        mountPlayer(match, channels);
+        channelSelect.addEventListener("change", () => {
+          try { mountPlayer(match, channels); } catch (error) { setStatus(error.message); }
+        });
+      } catch (error) {
+        title.textContent = "Match unavailable";
+        meta.textContent = error.message;
+        frameWrap.textContent = "Return to the match list and choose another event.";
+        setStatus(error.message);
       }
     }
-
-    setStatus(copied
-      ? 'Stream link copied. Open NS Player → Media Stream URL → paste the link → Play.'
-      : 'Copy failed. Select the stream URL above and copy it manually.');
-  }
-
-  function selectedVariant() {
-    const group = hlsStreams.find(item => item.language === languageSelect.value) || hlsStreams[0];
-    if (!group) return null;
-    return group.variants.find(item => item.quality === qualitySelect.value) || group.variants[0] || null;
-  }
-
-  function syncSelectedStream() {
-    const selected = selectedVariant();
-    if (!selected) return;
-    input.value = selected.url;
-    try {
-      const parsed = validateUrl(selected.url);
-      external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
-      copyButton.disabled = false;
-      setStatus('Ready: ' + languageSelect.value + ' · ' + selected.quality + '. Copy the link, then paste it into NS Player.');
-    } catch (error) {
-      external.href = '#'; external.setAttribute('aria-disabled','true');
-      nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
-      copyButton.disabled = true;
-      setStatus(error.message);
-    }
-  }
-
-  function populateStreams(match) {
-    const streamOptions = Array.isArray(match.streamOptions) ? match.streamOptions : [];
-    const grouped = new Map();
-
-    streamOptions.forEach(option => {
-      if (!option || typeof option.url !== 'string' || !option.url) return;
-      const language = String(option.language || 'Original');
-      if (!grouped.has(language)) grouped.set(language, {language, variants: []});
-      grouped.get(language).variants.push({
-        quality: String(option.quality || option.label || 'Auto'),
-        url: option.url
-      });
-    });
-
-    hlsStreams = [...grouped.values()];
-    if (!hlsStreams.length && Array.isArray(match.streams)) {
-      hlsStreams = match.streams;
-    }
-
-    if (!hlsStreams.length) {
-      streamControls.hidden = true;
-      copyButton.disabled = true;
-      meta.textContent += '. No playable stream is currently published for this event.';
-      return;
-    }
-
-    streamControls.hidden = false;
-    languageSelect.innerHTML = hlsStreams.map(group => {
-      const language = String(group.language || 'Original').replace(/[&<>"']/g, '');
-      return '<option value="' + language + '">' + language + '</option>';
-    }).join('');
-
-    const preferred = hlsStreams.find(group =>
-      String(group.language).toLowerCase() === String(match.language || '').toLowerCase()
-    ) || hlsStreams[0];
-    languageSelect.value = preferred.language;
-
-    function fillQualities() {
-      const group = hlsStreams.find(item => item.language === languageSelect.value) || hlsStreams[0];
-      const qualities = group ? group.variants : [];
-      qualitySelect.innerHTML = qualities.map(item => {
-        const quality = String(item.quality || 'Auto').replace(/[^a-zA-Z0-9]/g, '');
-        return '<option value="' + quality + '">' + quality + '</option>';
-      }).join('');
-      qualitySelect.value = qualities.some(item => item.quality === '720p') ? '720p' :
-        qualities.some(item => item.quality === '1080p') ? '1080p' : (qualities[0]?.quality || '');
-      syncSelectedStream();
-    }
-
-    languageSelect.addEventListener('change', fillQualities);
-    qualitySelect.addEventListener('change', syncSelectedStream);
-    fillQualities();
-  }
-
-  async function loadMatch() {
-    if (!matchId) return;
-    try {
-      const response = await fetch('/api/streams', {headers:{Accept:'application/json'},cache:'no-store'});
-      if (!response.ok) throw new Error('Event details are temporarily unavailable.');
-      const data = await response.json();
-      const match = Array.isArray(data.matches) ? data.matches.find(item => item.id === matchId) : null;
-      if (!match) throw new Error('This event is no longer present in the latest feed.');
-      title.textContent = match.title || 'Watch in Sports Corner';
-      meta.textContent = [match.provider,match.tournament,match.status].filter(Boolean).join(' · ');
-      official.href = match.providerUrl || 'https://www.fancode.com/';
-      official.textContent = 'Open ' + (match.provider || 'official provider') + ' ↗';
-      document.title = (match.title || 'Network Stream Player') + ' | Sports Corner';
-      populateStreams(match);
-    } catch (error) {
-      meta.textContent = error.message + ' You can still use this player with an authorized HTTPS stream URL.';
-    }
-  }
-
-  function stopPlayback() {
-    if (hls) { hls.destroy(); hls = null; }
-    video.pause(); video.removeAttribute('src'); video.load();
-    external.href = '#'; external.setAttribute('aria-disabled','true');
-    setStatus('Playback stopped. Select a stream or enter an authorized URL.');
-  }
-
-  async function playStream() {
-    let parsed;
-    try { parsed = validateUrl(input.value.trim()); }
-    catch (error) { setStatus(error.message); return; }
-    if (hls) { hls.destroy(); hls = null; }
-    video.pause(); video.removeAttribute('src'); video.load();
-    external.href = parsed.href; external.removeAttribute('aria-disabled');
-    nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
-    copyButton.disabled = false;
-    const isHls = /\.m3u8$/i.test(parsed.pathname);
-    if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = parsed.href;
-      setStatus('Loading HLS stream in the browser player…');
-    } else if (isHls && window.Hls && window.Hls.isSupported()) {
-      hls = new window.Hls({enableWorker:true,lowLatencyMode:true});
-      hls.loadSource(parsed.href); hls.attachMedia(video);
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        setStatus('Stream ready. Starting playback…');
-        video.play().catch(() => setStatus('Stream ready. Press Play on the video controls.'));
-      });
-      hls.on(window.Hls.Events.ERROR, (_event,data) => {
-        if (data && data.fatal) setStatus('Playback failed or browser access is blocked. Try NS Player.');
-      });
-      return;
-    } else {
-      video.src = parsed.href;
-      setStatus(isHls ? 'Trying native HLS playback…' : 'Loading media…');
-    }
-    video.play().then(() => setStatus('Playing stream.')).catch(() => {
-      setStatus('Source loaded. Press Play on the video controls if playback did not start.');
-    });
-  }
-
-  document.getElementById('play-button').addEventListener('click',playStream);
-  copyButton.addEventListener('click',copyStreamUrl);
-  document.getElementById('stop-button').addEventListener('click',stopPlayback);
-  nsLink.addEventListener('click',event => {
-    if (nsLink.getAttribute('aria-disabled') === 'true') event.preventDefault();
-  });
-  external.addEventListener('click',event => {
-    if (external.getAttribute('aria-disabled') === 'true') event.preventDefault();
-  });
-  input.addEventListener('input',() => {
-    try {
-      const parsed = validateUrl(input.value.trim());
-      external.href = parsed.href; external.removeAttribute('aria-disabled');
-      nsLink.href = nsPlayerHref(parsed.href, title.textContent); nsLink.removeAttribute('aria-disabled');
-      copyButton.disabled = false;
-    } catch {
-      external.href = '#'; external.setAttribute('aria-disabled','true');
-      nsLink.href = '#'; nsLink.setAttribute('aria-disabled','true');
-      copyButton.disabled = true;
-    }
-  });
-  input.addEventListener('keydown',event => { if (event.key === 'Enter') playStream(); });
-  video.addEventListener('error',() => {
-    if (!hls) setStatus('Playback failed. The URL may be expired, unsupported, blocked by CORS, or unavailable.');
-  });
-  window.addEventListener('beforeunload',() => { if (hls) hls.destroy(); });
-  loadMatch();
-})();
-</script>
+    loadMatch();
+  })();
+  </script>
 </body>
 </html>
