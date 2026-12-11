@@ -1,3 +1,15 @@
+Sports Corner — Offside source addition (December 2026)
+
+- Added Offside as a second independent schedule source alongside Matchora.
+- Added /api/offside with 30-second warm-instance caching, ETag validation, concurrent request coalescing, Retry-After handling, and last-good-response fallback.
+- Combined Matchora and Offside results in the homepage with provider-specific labels and independent source error states.
+- Added Offside source switching through the official provider iframe.
+- Offside events without a published player remain visible without a Watch button.
+- Existing app-only gate, daily access-code flow, and signed session controls remain in place.
+- Offside iframe URLs must be used exactly as supplied; do not sandbox the iframe or alter its ads.
+
+Historical entries below describe earlier app versions and integrations.
+
 Sports Corner — Matchora source migration (December 2026)
 
 - Replaced the FanCode event feed with the Matchora public schedule API.
