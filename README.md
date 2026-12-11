@@ -47,6 +47,7 @@ Offside requires clients to cache API responses and says not to call its API onc
 Each event opens at `/player.html?source={provider}&matchId={id-or-slug}`.
 
 - Matchora playback stays in its official iframe. Its player and advertising must remain intact.
+- Matchora player embeds probe the provider's documented primary and backup domains and use the first reachable host.
 - Offside playback uses each `sources[].embed_url` exactly as returned. Its documentation prohibits extracting, re-hosting, proxying, sandboxing, hiding, or interfering with the player or its advertising.
 - Events without `has_stream: true` remain listed, but do not show a Watch button.
 - No direct HLS/MP4 URLs are exposed, and external-player handoff is not supported for these providers.
