@@ -1,4 +1,4 @@
-SPORTS CORNER — MATCHORA EVENT FEED DEPLOYMENT
+SPORTS CORNER — MATCHORA + OFFSIDE EVENT FEEDS
 
 REPOSITORY
 reehalrohit/Fancode-Corner
@@ -7,36 +7,52 @@ DEPLOYMENT
 1. Import the repository into Vercel.
 2. Set the project root to the repository root.
 3. No build command or output directory is required.
-4. The public Matchora schedule endpoint needs no API key or environment variable.
-5. Deploy the configured branch. The app-only access system still requires its existing environment variables.
+4. Neither public schedule source requires an API key.
+5. The existing app-only access system still requires its current environment variables.
 
-CONFIGURED EVENT SOURCE
+CONFIGURED EVENT SOURCES
 
-Matchora Developer API
+1. Matchora
 Documentation: https://matchora.st/developers
-Schedule API: https://matchora.st/api/v1/schedule?watchable=1
+API: https://matchora.st/api/v1/schedule?watchable=1
+Local adapter: /api/streams
 
-The watchable schedule returns events and available channel metadata. The local /api/streams endpoint normalizes that data, caches it at the Vercel edge for 30 seconds, and the homepage refreshes every 60 seconds.
+2. Offside
+Documentation: https://offside.st/api/
+Base API: https://offside.st/api/v1/public
+All matches: /matches
+Local adapter: /api/offside
+
+OFFSIDE API RULES
+- GET requests; no API key; CORS enabled.
+- Published limit: 120 requests per IP per minute.
+- Provider requires server-side caching, at most one request every 30 seconds.
+- Adapter uses ETag / If-None-Match, a 30-second warm-instance cache, concurrent request coalescing, and Retry-After handling for 429/503.
+- When an upstream request fails after a successful fetch, the adapter serves the last good copy as stale.
+- Serverless memory is instance-local; cold starts or separately scaled instances can still make their own conditional request. A shared durable cache is not configured.
 
 FRONTEND EVENT DISPLAY
-- Live, upcoming and completed event statuses.
-- Search by teams, tournament, sport or channel.
-- Dynamic sport filter.
-- Available channel count and channel summaries on event cards.
-- Automatic refresh every 60 seconds.
+- Combined Matchora and Offside live/upcoming events.
+- Provider labels distinguish fixtures from separate sources.
+- Search by team, tournament, sport, provider or channel/source.
+- Dynamic sport filter and live/upcoming status tabs.
+- A source error does not prevent the other source from displaying.
+- Events without a published player remain listed; the Watch button appears only when a valid embed is available.
+- Homepage refreshes both local adapters every 60 seconds.
 
 PLAYER HANDOFF
-- Event cards link to /player.html?matchId={event_id}.
-- The player page embeds Matchora's supplied embed URL, with a generated documented embed-path fallback.
-- A listed channel may be preselected using the channel ID.
-- Playback remains inside Matchora's player. Its player advertising must not be removed, hidden or covered.
-- The public schedule does not provide a direct media URL for NS Player handoff.
+- Matchora: /player.html?source=matchora&matchId={event_id}
+- Offside: /player.html?source=offside&matchId={slug}
+- Matchora channel preselection and Offside multi-source selection are supported.
+- Offside embed URLs are used exactly as returned by its API.
+- Do not sandbox the Offside iframe or hide, cover, intercept or modify its advertising.
+- Neither source provides direct stream URLs for external-player handoff.
 
 CHECKS
 - Homepage: /
-- Event data API: /api/streams
-- Match player: /player.html?matchId={event_id}
+- Matchora API: /api/streams
+- Offside API: /api/offside
+- Matchora player: /player.html?source=matchora&matchId={event_id}
+- Offside player: /player.html?source=offside&matchId={slug}
 
-The app-only user-agent gate, daily access-code flow, signed session cookies, DNS/reputation checks, and Telegram integration remain separate from the event source integration and were not changed by the Matchora migration.
-
-Sports Corner displays third-party event metadata and the provider's embedded player. It does not extract, host, modify, or proxy broadcasts, or bypass provider access controls. Review Matchora, broadcaster and applicable viewing terms.
+The app-only user-agent gate, daily access-code flow, signed session cookies, DNS/reputation checks, and Telegram integration remain in place.

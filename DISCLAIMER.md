@@ -6,6 +6,9 @@ Sports Corner is an aggregation and interface project. The website does not host
 
 ## 1. Third-Party Streaming Links
 
+The event directory also uses Offside's public match API and its official iframe player. Offside requires use of the embed URL as supplied and prohibits stream extraction, re-hosting, proxying, iframe sandboxing, or interference with its player advertising.
+
+
 The event directory currently uses Matchora's public schedule API and Matchora's supplied embedded player. Matchora playback remains hosted by the provider. Its player and included advertising must not be removed, covered, modified, or obstructed. The public schedule API does not supply direct media stream URLs for external-player handoff.
 
 
@@ -35,7 +38,7 @@ Sports Corner does not authorize or encourage users to circumvent DRM, authentic
 
 ## 5. Third-Party Services
 
-Matchora and any broadcaster or channel shown through its embedded player are independent third parties. Their availability, advertising, terms, and viewing restrictions remain under their control.
+Matchora, Offside, and any broadcaster or channel shown through their embedded players are independent third parties. Their availability, advertising, terms, and viewing restrictions remain under their control.
 
 
 Links, embeds, URLs, APIs, and other references may lead to services operated by third parties. Those services are outside the control of Sports Corner and may have their own terms of service, privacy policies, copyright policies, licensing arrangements, and access restrictions.

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0c0c">
-  <meta name="description" content="Matchora live sports and upcoming match directory.">
-  <title>Sports Corner | Live Sports Schedule</title>
+  <meta name="description" content="Live sports schedules and official match embeds from Matchora and Offside.">
+  <title>Sports Corner | Matchora + Offside Sports</title>
 
   <style>
     :root {
@@ -495,6 +495,7 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     .play-button.secondary{border-color:#454545;background:#202020;color:var(--text)}
     .play-hint{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.live-detail{color:#ff9da8;font-weight:800}
     @media(max-width:480px){.playback-actions{grid-template-columns:1fr}.team-banner img{width:48px;height:48px}}
+  
   </style>
 </head>
 
@@ -506,22 +507,22 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       SPORTS CORNER
     </div>
     <span class="connection" id="connection">
-      Connecting to Matchora
+      Connecting to sports sources
     </span>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <span class="eyebrow">Matchora EVENT DIRECTORY</span>
+    <span class="eyebrow">MATCHORA + OFFSIDE EVENT DIRECTORY</span>
     <h1>Live & Upcoming Sports</h1>
     <p class="lead">
       Discover live matches and upcoming fixtures across
-      sports categories, powered by the Matchora event feed.
+      sports categories, powered by Matchora and Offside.
     </p>
   </section>
 
-  <section class="section" aria-label="Matchora playback information"><div class="notice"><strong>Watch with Matchora</strong><br>Select <strong>Watch match</strong> to open the provider’s embedded player. Matchora manages channel selection and playback; its player and advertising remain intact.</div></section>
+  <section class="section" aria-label="Provider playback information"><div class="notice"><strong>Watch with Matchora and Offside</strong><br>Choose <strong>Watch match</strong> when a provider has published a player. Playback stays in the provider’s official iframe, with its player controls and advertising intact. Offside fixtures without a published source remain listed without a Watch button.</div></section>
 
   <section class="metrics">
     <div class="metric">
@@ -580,21 +581,18 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     </div>
 
     <div class="match-grid" id="match-grid" aria-live="polite">
-      <div class="empty">Fetching Matchora events...</div>
+      <div class="empty">Fetching Matchora and Offside events...</div>
     </div>
 
     <div class="meta">
-      <span id="source-status">Connecting to Matchora...</span>
+      <span id="source-status">Connecting to sports sources...</span>
     </div>
   </section>
 
   <section class="section">
     <div class="notice">
       <strong>About Sports Corner</strong><br>
-      This directory displays event metadata supplied by
-      the Matchora event feed. Match playback is not hosted
-      or reproduced by this website. Use official Matchora
-      services and comply with their access and viewing terms.
+      This directory combines event metadata from Matchora and Offside. Playback is provided by each source’s official embedded player and is not hosted or reproduced by Sports Corner. Follow each provider’s playback rules and applicable viewing terms.
     </div>
   </section>
 </main>
@@ -608,7 +606,10 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 <script>
 (() => {
   "use strict";
-  const API = "/api/streams";
+  const SOURCES = [
+    { key: "matchora", name: "Matchora", endpoint: "/api/streams" },
+    { key: "offside", name: "Offside", endpoint: "/api/offside" }
+  ];
   const grid = document.getElementById("match-grid");
   const search = document.getElementById("search");
   const sportFilter = document.getElementById("sport-filter");
@@ -618,9 +619,12 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
   const sourceStatus = document.getElementById("source-status");
   const connection = document.getElementById("connection");
   const tabs = [...document.querySelectorAll(".tab")];
+
   let matches = [];
   let activeStatus = "ALL";
   let loading = false;
+  const sourceMatches = { matchora: [], offside: [] };
+  const sourceStates = { matchora: "waiting", offside: "waiting" };
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -635,23 +639,38 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 
   function playbackControls(match) {
     const channels = Array.isArray(match.channels) ? match.channels : [];
-    const channelNames = channels.slice(0, 3).map(channel =>
+    const offside = match.provider === "Offside";
+    const pageLink = escapeHTML(match.pageUrl || (offside ? "https://offside.st/" : "https://matchora.st/"));
+    const watchUrl = "/player.html?source=" + (offside ? "offside" : "matchora") +
+      "&matchId=" + encodeURIComponent(match.matchId);
+
+    if (offside && !match.playbackAvailable) {
+      return `
+        <div class="playback-panel">
+          <p class="play-hint">Offside has not listed a player for this fixture yet. Check again closer to kickoff.</p>
+          <a class="play-button secondary" href="${pageLink}" target="_blank" rel="noopener noreferrer">Open Offside ↗</a>
+        </div>
+      `;
+    }
+    if (!channels.length) return '<p class="play-hint">No player source is currently listed.</p>';
+
+    const labels = channels.slice(0, 3).map(channel =>
       [channel.country, channel.name].filter(Boolean).join(" ")
     );
-    if (!channels.length) return '<p class="play-hint">No channel is currently listed.</p>';
     const more = channels.length > 3 ? " · +" + (channels.length - 3) + " more" : "";
-    const watchUrl = "/player.html?matchId=" + encodeURIComponent(match.matchId);
+    const sourceLabel = offside ? "player sources" : "channels";
 
     return `
       <div class="playback-panel">
-        <p class="channel-summary"><strong>${escapeHTML(match.channelCount || channels.length)} channels</strong>
-          · ${escapeHTML(channelNames.join(" · "))}${escapeHTML(more)}</p>
+        <p class="channel-summary"><strong>${escapeHTML(match.channelCount || channels.length)} ${sourceLabel}</strong>
+          · ${escapeHTML(labels.join(" · "))}${escapeHTML(more)}</p>
         <div class="playback-actions">
           <a class="play-button" href="${watchUrl}">▶ Watch match</a>
-          <a class="play-button secondary" href="${escapeHTML(match.pageUrl)}"
-             target="_blank" rel="noopener noreferrer">Open Matchora ↗</a>
+          <a class="play-button secondary" href="${pageLink}" target="_blank" rel="noopener noreferrer">
+            Open ${offside ? "Offside" : "Matchora"} ↗
+          </a>
         </div>
-        <p class="play-hint">Playback opens in Matchora’s embedded player. Channel availability is controlled by Matchora.</p>
+        <p class="play-hint">Playback stays in the ${offside ? "Offside" : "Matchora"} embedded player. Provider player controls and advertising remain intact.</p>
       </div>
     `;
   }
@@ -663,7 +682,7 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
       const statusMatch = activeStatus === "ALL" || match.status === activeStatus;
       const sportMatch = !sport || match.category.toLowerCase() === sport;
       const searchable = [
-        match.title, match.tournament, match.category, match.team1, match.team2,
+        match.provider, match.title, match.tournament, match.category, match.team1, match.team2,
         ...(Array.isArray(match.channels) ? match.channels.map(channel => channel.name) : [])
       ].join(" ").toLowerCase();
       return statusMatch && sportMatch && searchable.includes(query);
@@ -682,18 +701,13 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
 
     grid.innerHTML = visible.map(match => {
       const isLive = match.status === "LIVE";
-      const label = isLive ? "● LIVE NOW" :
-        match.status === "COMPLETED" ? "COMPLETED" : "UPCOMING";
+      const label = isLive ? "● LIVE NOW" : "UPCOMING";
       const homeBadge = match.homeBadge
         ? '<img src="' + escapeHTML(match.homeBadge) + '" alt="" loading="lazy">' : "";
       const awayBadge = match.awayBadge
         ? '<img src="' + escapeHTML(match.awayBadge) + '" alt="" loading="lazy">' : "";
       const poster = '<div class="poster team-banner" aria-hidden="true">' +
         homeBadge + '<span>VS</span>' + awayBadge + '</div>';
-      const liveDetail = isLive && (match.minute || match.score)
-        ? '<p class="detail live-detail">' +
-          escapeHTML([match.minute ? match.minute + "'" : "", match.score].filter(Boolean).join(" · ")) +
-          '</p>' : "";
 
       return `
         <article class="match-card">
@@ -702,11 +716,10 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
             <div class="tags">
               <span class="tag ${isLive ? "live" : ""}">${label}</span>
               <span class="tag">${escapeHTML(match.category)}</span>
-              <span class="tag">Matchora</span>
+              <span class="tag">${escapeHTML(match.provider)}</span>
             </div>
             <h3>${escapeHTML(match.title)}</h3>
             <p class="tournament">${escapeHTML(match.tournament)}</p>
-            ${liveDetail}
             <p class="detail">${escapeHTML(formatKickoff(match.kickoff))}</p>
             ${playbackControls(match)}
           </div>
@@ -724,6 +737,37 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     sportFilter.value = sports.some(sport => sport.toLowerCase() === current) ? current : "";
   }
 
+  async function requestSource(source) {
+    const response = await fetch(source.endpoint, {
+      method: "GET", headers: { Accept: "application/json" }, cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok || data.status !== "success" || !Array.isArray(data.matches)) {
+      throw new Error(data.message || source.name + " API unavailable");
+    }
+    return data;
+  }
+
+  function updateSourceStatus(results) {
+    const connected = results.filter(result => result.ok).length;
+    connection.textContent = connected === SOURCES.length
+      ? "2 sports sources connected"
+      : connected + "/" + SOURCES.length + " sources connected";
+    connection.classList.toggle("error", connected !== SOURCES.length);
+
+    sourceStatus.textContent = SOURCES.map(source => {
+      const state = sourceStates[source.key];
+      const total = sourceMatches[source.key].length;
+      if (state === "connected") return source.name + ": " + total + " events";
+      if (state === "stale") return source.name + ": " + total + " cached events";
+      if (state === "error") {
+        const result = results.find(item => item.key === source.key);
+        return source.name + ": unavailable" + (result?.message ? " (" + result.message + ")" : "");
+      }
+      return source.name + ": connecting";
+    }).join(" · ");
+  }
+
   async function loadEvents() {
     if (loading) return;
     loading = true;
@@ -731,35 +775,50 @@ button:focus-visible, a:focus-visible { outline:2.4px solid #ffd60a; outline-off
     button.disabled = true;
     button.textContent = "Loading...";
     try {
-      const response = await fetch(API, {
-        method: "GET", headers: { Accept: "application/json" }, cache: "no-store"
+      const results = await Promise.all(SOURCES.map(async source => {
+        try {
+          const data = await requestSource(source);
+          sourceMatches[source.key] = data.matches;
+          sourceStates[source.key] = data.sourceStatus === "stale" ? "stale" : "connected";
+          return { key: source.key, ok: true, message: data.sourceMessage || "" };
+        } catch (error) {
+          sourceStates[source.key] = "error";
+          return { key: source.key, ok: false, message: error.message };
+        }
+      }));
+
+      matches = [...sourceMatches.matchora, ...sourceMatches.offside].sort((a, b) => {
+        const rank = { LIVE: 0, UPCOMING: 1 };
+        if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+        return (a.kickoff || 0) - (b.kickoff || 0);
       });
-      const data = await response.json();
-      if (!response.ok || data.status !== "success") {
-        throw new Error(data.message || "Matchora API unavailable");
-      }
-      matches = Array.isArray(data.matches) ? data.matches : [];
-      document.getElementById("total-count").textContent = data.count ?? matches.length;
-      document.getElementById("live-count").textContent = data.liveCount ?? 0;
-      document.getElementById("upcoming-count").textContent = data.upcomingCount ?? 0;
-      updated.textContent = "Updated " + new Date(data.generatedAt).toLocaleTimeString([], {
+
+      const live = matches.filter(match => match.status === "LIVE").length;
+      const upcoming = matches.filter(match => match.status === "UPCOMING").length;
+      document.getElementById("total-count").textContent = matches.length;
+      document.getElementById("live-count").textContent = live;
+      document.getElementById("upcoming-count").textContent = upcoming;
+      updated.textContent = "Updated " + new Date().toLocaleTimeString([], {
         hour: "2-digit", minute: "2-digit"
       });
-      sourceStatus.textContent = "Matchora schedule · " + matches.length + " watchable events";
-      connection.textContent = "Matchora connected";
-      connection.classList.remove("error");
+      updateSourceStatus(results);
       updateSportsFilter();
       render();
+
+      if (!results.some(result => result.ok) && !matches.length) {
+        throw new Error(results.map(result => result.message).filter(Boolean).join(" · ") ||
+          "Sports event feeds are unavailable");
+      }
     } catch (error) {
-      connection.textContent = "Feed unavailable";
+      connection.textContent = "Sports feeds unavailable";
       connection.classList.add("error");
       sourceStatus.textContent = error.message;
-      count.textContent = "Unable to refresh events";
       if (!matches.length) {
-        grid.innerHTML = '<div class="empty"><p>Matchora event data could not be loaded.</p>' +
+        grid.innerHTML = '<div class="empty"><p>Sports event data could not be loaded.</p>' +
           '<button class="refresh" id="retry-button" type="button">Try again</button></div>';
         document.getElementById("retry-button")?.addEventListener("click", loadEvents);
       }
+      count.textContent = matches.length + " events available";
     } finally {
       loading = false;
       button.disabled = false;

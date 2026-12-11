@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c0c0c">
-  <meta name="description" content="Watch sports events in the Matchora embedded player.">
+  <meta name="description" content="Watch live sports in the official Matchora or Offside embedded player.">
   <title>Match Player | Sports Corner</title>
   <style>
     :root{color-scheme:dark;--bg:#0c0c0c;--line:#292929;--text:#f6f0df;--muted:#b6b1a3;--accent:#ffd60a}
@@ -30,40 +30,54 @@
 <body>
   <header><div class="wrap nav"><a class="brand" href="/">🏏 SPORTS CORNER</a><a class="back" href="/">← Back to matches</a></div></header>
   <main class="wrap">
-    <section><span class="eyebrow">MATCHORA PLAYER</span><h1 id="match-title">Loading match…</h1><p class="muted" id="match-meta">Retrieving event information.</p></section>
-    <section class="player-shell" aria-label="Matchora embedded player">
-      <div class="frame-wrap" id="frame-wrap"><div style="padding:24px;color:#aaa">Loading Matchora player…</div></div>
-      <div class="status" id="player-status" role="status" aria-live="polite">Connecting to Matchora…</div>
+    <section><span class="eyebrow" id="provider-label">SPORTS CORNER PLAYER</span><h1 id="match-title">Loading match…</h1><p class="muted" id="match-meta">Retrieving event information.</p></section>
+    <section class="player-shell" aria-label="Official third-party embedded player">
+      <div class="frame-wrap" id="frame-wrap"><div style="padding:24px;color:#aaa">Loading player…</div></div>
+      <div class="status" id="player-status" role="status" aria-live="polite">Connecting to provider…</div>
     </section>
     <section class="panel">
-      <label id="channel-label" for="channel-select">Broadcast channel<select id="channel-select" hidden></select></label>
-      <div class="actions"><a class="action secondary" id="matchora-link" href="https://matchora.st/" target="_blank" rel="noopener noreferrer">Open match on Matchora ↗</a></div>
-      <p class="muted">Matchora controls channel availability and playback inside its player.</p>
+      <label id="channel-label" for="channel-select">Playback source<select id="channel-select" hidden></select></label>
+      <div class="actions"><a class="action secondary" id="provider-link" href="https://matchora.st/" target="_blank" rel="noopener noreferrer">Open provider ↗</a></div>
+      <p class="muted" id="provider-note">Playback and source selection are controlled by the provider.</p>
     </section>
-    <div class="notice">Playback is provided by Matchora’s embedded player. Its public API does not expose direct stream URLs.
-      Matchora’s player and advertising must remain intact; this page does not extract, proxy, or modify streams.
-      Availability may depend on the broadcaster, location, or provider terms.</div>
+    <div class="notice" id="rights-notice">Playback stays inside the provider’s official embedded player. Do not extract, proxy, hide or modify its advertising.</div>
   </main>
   <script>
   (() => {
     "use strict";
-    const matchId = new URLSearchParams(location.search).get("matchId") || "";
+    const params = new URLSearchParams(location.search);
+    const source = (params.get("source") || "matchora").toLowerCase();
+    const matchId = params.get("matchId") || "";
+    const isOffside = source === "offside";
+    const providerName = isOffside ? "Offside" : "Matchora";
+    const api = isOffside ? "/api/offside" : "/api/streams";
     const title = document.getElementById("match-title");
     const meta = document.getElementById("match-meta");
     const frameWrap = document.getElementById("frame-wrap");
     const status = document.getElementById("player-status");
+    const providerLabel = document.getElementById("provider-label");
     const channelSelect = document.getElementById("channel-select");
     const channelLabel = document.getElementById("channel-label");
-    const matchoraLink = document.getElementById("matchora-link");
+    const providerLink = document.getElementById("provider-link");
+    const providerNote = document.getElementById("provider-note");
+    const rightsNotice = document.getElementById("rights-notice");
     const setStatus = message => { status.textContent = message; };
 
-    function makeEmbedUrl(value, channelId) {
+    function safeEmbedUrl(value, channelId) {
       const url = new URL(value);
-      const host = url.hostname.toLowerCase();
-      const allowedHost = ["matchora.st", "matchora.pro", "matchora.link", "es.matchora.pro"]
-        .some(domain => host === domain || host.endsWith("." + domain));
-      if (url.protocol !== "https:" || !allowedHost ||
-          !url.pathname.startsWith("/embed/match/")) {
+      if (url.protocol !== "https:" || url.username || url.password) {
+        throw new Error("The provider embed URL failed validation.");
+      }
+      if (isOffside) {
+        if (url.hostname !== "offside.st" || !url.pathname.startsWith("/embed/")) {
+          throw new Error("The Offside embed URL failed validation.");
+        }
+        // Offside documents that its source embed URL must be used exactly as returned.
+        return url.href;
+      }
+      const allowed = ["matchora.st","matchora.pro","matchora.link","es.matchora.pro"]
+        .some(domain => url.hostname === domain || url.hostname.endsWith("." + domain));
+      if (!allowed || !url.pathname.startsWith("/embed/match/")) {
         throw new Error("The Matchora embed URL failed validation.");
       }
       if (channelId) url.searchParams.set("ch", channelId);
@@ -73,72 +87,89 @@
     function safePageUrl(value) {
       try {
         const url = new URL(value);
-        return url.protocol === "https:" &&
-          ["matchora.st","matchora.pro","matchora.link","es.matchora.pro"].includes(url.hostname) &&
-          url.pathname.startsWith("/match/") ? url.href : "https://matchora.st/";
-      } catch { return "https://matchora.st/"; }
+        if (url.protocol !== "https:" || url.username || url.password) {
+          return isOffside ? "https://offside.st/" : "https://matchora.st/";
+        }
+        if (isOffside) {
+          return url.hostname === "offside.st" && url.pathname.startsWith("/live/")
+            ? url.href : "https://offside.st/";
+        }
+        const allowed = ["matchora.st","matchora.pro","matchora.link","es.matchora.pro"]
+          .some(domain => url.hostname === domain || url.hostname.endsWith("." + domain));
+        return allowed && url.pathname.startsWith("/match/") ? url.href : "https://matchora.st/";
+      } catch {
+        return isOffside ? "https://offside.st/" : "https://matchora.st/";
+      }
     }
 
-    function preferredChannel(channels) {
-      return channels.find(channel => channel.playing && !channel.dead) || channels[0];
-    }
-
-    function mountPlayer(match, channels) {
-      const channel = channels.find(item => item.id === channelSelect.value) || preferredChannel(channels);
-      if (!channel) throw new Error("No channel is currently listed for this event.");
+    function mountPlayer(match, sources) {
+      const selected = sources.find(item => item.id === channelSelect.value) || sources[0];
+      if (!selected || !selected.embedUrl) throw new Error("No valid player source is currently listed.");
       const iframe = document.createElement("iframe");
-      iframe.title = "Matchora player — " + (match.title || "sports event");
-      iframe.src = makeEmbedUrl(channel.embedUrl || match.embedUrl, channel.id);
-      iframe.allow = "autoplay; fullscreen";
+      iframe.title = providerName + " player — " + (match.title || "sports event");
+      iframe.src = safeEmbedUrl(selected.embedUrl || match.embedUrl, selected.id);
+      iframe.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      // No sandbox attribute: Offside explicitly requires its official iframe to remain unsandboxed.
       frameWrap.replaceChildren(iframe);
-      setStatus("Matchora player loaded. Playback and channel failover are handled by Matchora.");
+      setStatus(providerName + " player loaded. Playback is controlled by the provider.");
     }
 
     async function loadMatch() {
-      if (!matchId || !/^[A-Za-z0-9_-]{1,80}$/.test(matchId)) {
+      if (!["offside","matchora"].includes(source) || !matchId ||
+          !/^[A-Za-z0-9_-]{1,180}$/.test(matchId)) {
         title.textContent = "Match not selected";
-        setStatus("A valid match ID is required.");
+        setStatus("A valid provider and match ID are required.");
         return;
       }
+
       try {
-        const response = await fetch("/api/streams", {
+        const response = await fetch(api, {
           headers: { Accept: "application/json" }, cache: "no-store"
         });
         const data = await response.json();
         if (!response.ok || data.status !== "success" || !Array.isArray(data.matches)) {
-          throw new Error(data.message || "Matchora event data is unavailable.");
+          throw new Error(data.message || providerName + " event data is unavailable.");
         }
         const match = data.matches.find(event => event.matchId === matchId);
-        if (!match) throw new Error("This event is no longer in the current watchable schedule.");
-        const channels = Array.isArray(match.channels) ? match.channels : [];
-        if (!channels.length) throw new Error("No channels are currently listed for this event.");
-
-        title.textContent = match.title || "Sports event";
-        meta.textContent = [match.tournament,match.category,match.status,
-          match.minute ? match.minute + "'" : "",match.score].filter(Boolean).join(" · ");
-        document.title = (match.title || "Match Player") + " | Sports Corner";
-        matchoraLink.href = safePageUrl(match.pageUrl);
-
-        if (channels.length > 1) {
-          channelSelect.hidden = false;
-          channelSelect.innerHTML = channels.map(channel => {
-            const value = String(channel.id).replace(/[^A-Za-z0-9_-]/g, "");
-            const labelText = [channel.country,channel.name,channel.quality,channel.language]
-              .filter(Boolean).join(" · ").replace(/[&<>"']/g, "");
-            return '<option value="' + value + '">' + labelText + '</option>';
-          }).join("");
-          channelSelect.value = preferredChannel(channels).id;
-          channelLabel.firstChild.textContent = "Broadcast channel";
-        } else {
-          channelSelect.hidden = true;
-          channelLabel.firstChild.textContent = "Broadcast channel: " + channels[0].name;
+        if (!match) throw new Error("This event is no longer in the provider’s current schedule.");
+        const sources = Array.isArray(match.channels) ? match.channels : [];
+        if (!match.playbackAvailable || !sources.length) {
+          throw new Error("This fixture is listed, but " + providerName + " has not published a playable source yet.");
         }
 
-        mountPlayer(match, channels);
+        title.textContent = match.title || "Sports event";
+        meta.textContent = [match.tournament,match.category,match.status].filter(Boolean).join(" · ");
+        document.title = (match.title || "Match Player") + " | Sports Corner";
+        providerLabel.textContent = providerName.toUpperCase() + " PLAYER";
+        providerLink.href = safePageUrl(match.pageUrl);
+        providerLink.textContent = "Open " + providerName + " ↗";
+        channelLabel.firstChild.textContent = isOffside ? "Playback source" : "Broadcast channel";
+        providerNote.textContent = isOffside
+          ? "Choose one of the provider’s listed iframe sources. Offside controls playback and source availability."
+          : "Matchora controls channel availability and playback inside its player.";
+        rightsNotice.textContent = isOffside
+          ? "Offside requires its official iframe to remain visible and unmodified, with its advertising intact. Do not sandbox, extract, proxy or interfere with the player."
+          : "Playback stays inside Matchora’s official embedded player. Keep its player and advertising intact; do not extract or proxy media URLs.";
+
+        if (sources.length > 1) {
+          channelSelect.hidden = false;
+          channelSelect.innerHTML = sources.map(item => {
+            const value = String(item.id).replace(/[^A-Za-z0-9_-]/g, "");
+            const labelText = String(item.name || "Source " + value).replace(/[&<>"']/g, "");
+            return '<option value="' + value + '">' + labelText + '</option>';
+          }).join("");
+          channelSelect.value = sources[0].id;
+        } else {
+          channelSelect.hidden = true;
+          channelLabel.firstChild.textContent = (isOffside ? "Playback source: " : "Broadcast channel: ") +
+            sources[0].name;
+        }
+
+        mountPlayer(match, sources);
         channelSelect.addEventListener("change", () => {
-          try { mountPlayer(match, channels); } catch (error) { setStatus(error.message); }
+          try { mountPlayer(match, sources); } catch (error) { setStatus(error.message); }
         });
       } catch (error) {
         title.textContent = "Match unavailable";
